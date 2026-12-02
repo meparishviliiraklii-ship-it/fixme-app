@@ -3,7 +3,33 @@
 //   GEMINI_API_KEY  — აუცილებელია
 //   AI_MODEL        — არასავალდებულო (ნაგულისხმევი: gemini-3-flash-preview)
 
-const MODELS = [process.env.AI_MODEL, 'gemini-2.5-flash', 'gemini-flash-latest', 'gemini-3-flash-preview'].filter(Boolean);
+const BASE_MODELS = [process.env.AI_MODEL, 'gemini-2.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-3-flash-preview'].filter(Boolean);
+const API = 'https://generativelanguage.googleapis.com/v1beta';
+const MAX_ATTEMPTS = 7, TIME_BUDGET_MS = 24000;
+let discovered = null; // ხელმისაწვდომი მოდელების სია (ქეშდება)
+
+async function withTimeout(url, opts, ms) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), ms);
+  try { return await fetch(url, { ...opts, signal: ctl.signal }); } finally { clearTimeout(t); }
+}
+
+async function discoverModels() {
+  if (discovered) return discovered;
+  try {
+    const r = await withTimeout(`${API}/models?pageSize=100`, { headers: { 'x-goog-api-key': process.env.GEMINI_API_KEY } }, 4000);
+    if (!r.ok) return (discovered = []);
+    const data = await r.json();
+    const names = (data.models || [])
+      .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+      .map(m => String(m.name || '').replace(/^models\//, ''))
+      .filter(n => /flash/.test(n) && !/image|tts|live|audio|embed|robotics|computer|thinking/.test(n));
+    // lite წინ, preview ბოლოს
+    const rank = n => (/lite/.test(n) ? 0 : 1) + (/preview|exp/.test(n) ? 2 : 0);
+    discovered = names.sort((a, b) => rank(a) - rank(b));
+  } catch (e) { discovered = []; }
+  return discovered;
+}
 const MAX_PHOTO_CHARS = 5_500_000; // ~4MB base64
 const hits = new Map(); // მარტივი ლიმიტი IP-ზე (საუკეთესო ძალისხმევით)
 const LIMIT = 20, WINDOW_MS = 60 * 60 * 1000;
@@ -72,13 +98,17 @@ module.exports = async (req, res) => {
   };
 
   const errors = [];
+  const started = Date.now();
+  const extra = await discoverModels();
+  const MODELS = [...new Set([...BASE_MODELS, ...extra])].slice(0, MAX_ATTEMPTS);
   for (const model of MODELS) {
+    if (Date.now() - started > TIME_BUDGET_MS) { errors.push('დროის ლიმიტი'); break; }
     try {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      const r = await withTimeout(`${API}/models/${model}:generateContent`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
         body: JSON.stringify(payload)
-      });
+      }, 12000);
       if (!r.ok) {
         let msg = '';
         try { msg = (await r.json())?.error?.message || ''; } catch (e) {}
