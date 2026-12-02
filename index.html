@@ -1440,7 +1440,221 @@
     function normalizeText(str) {
       return (str || '').toString().toLowerCase().replace(/[^\w\sა-ჰ-]/g, ' ').replace(/\s+/g, ' ').trim();
     }
-// ... existing code ... -->
+
+    function setDeviceMode(mode) {
+      state.deviceMode = mode === 'other' ? 'other' : 'this';
+      const btnThis = document.getElementById('btn-mode-this');
+      const btnOther = document.getElementById('btn-mode-other');
+      const otherPanel = document.getElementById('other-device-panel');
+      const thisLangBar = document.getElementById('this-device-lang-bar');
+
+      if (state.deviceMode === 'this') {
+        if (btnThis) btnThis.className = 'py-2 px-3 rounded-lg text-xs font-extrabold bg-white text-blue-700 shadow-sm transition';
+        if (btnOther) btnOther.className = 'py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        if (otherPanel) otherPanel.classList.add('hidden');
+        if (thisLangBar) thisLangBar.classList.remove('hidden');
+      } else {
+        if (btnOther) btnOther.className = 'py-2 px-3 rounded-lg text-xs font-extrabold bg-white text-blue-700 shadow-sm transition';
+        if (btnThis) btnThis.className = 'py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        if (otherPanel) otherPanel.classList.remove('hidden');
+        if (thisLangBar) thisLangBar.classList.add('hidden');
+      }
+      syncDeviceContext();
+    }
+
+    function setThisDeviceLang(langCode) {
+      const map = { en: 'English', ka: 'ქართული', ru: 'Русский' };
+      state.thisDevice.lang = langCode;
+      state.thisDevice.langLabel = map[langCode] || 'English';
+
+      ['en', 'ka', 'ru'].forEach(code => {
+        const btn = document.getElementById('this-lang-' + code);
+        if (!btn) return;
+        btn.className = code === langCode
+          ? 'px-2.5 py-1 rounded-lg font-bold bg-blue-600 text-white text-[11px]'
+          : 'px-2.5 py-1 rounded-lg font-bold bg-slate-100 text-slate-700 text-[11px]';
+      });
+      syncDeviceContext();
+    }
+
+    function openBrandDropdown() {
+      filterBrandDropdown();
+      const list = document.getElementById('brand-dropdown-list');
+      if (list) list.classList.remove('hidden');
+    }
+
+    function filterBrandDropdown() {
+      const inp = document.getElementById('other-brand-input');
+      const list = document.getElementById('brand-dropdown-list');
+      if (!inp || !list) return;
+      const q = inp.value.toLowerCase().trim();
+      const filtered = BRAND_OPTIONS.filter(b => !q || b.name.toLowerCase().includes(q));
+      list.innerHTML = filtered.map(b => `
+        <button type="button" onclick="selectOtherBrand('${b.name.replace(/'/g, "\\'")}')" class="w-full text-left px-3 py-2 text-xs font-semibold hover:bg-blue-50 text-slate-800 flex items-center justify-between">
+          <span>${b.name}</span>
+          <span class="text-[10px] text-slate-400 uppercase">${b.os}</span>
+        </button>
+      `).join('') || `<div class="px-3 py-2 text-xs text-slate-400">ჩაწერეთ ბრენდის სახელი</div>`;
+      list.classList.remove('hidden');
+      syncDeviceContext();
+    }
+
+    function selectOtherBrand(brandName) {
+      const inp = document.getElementById('other-brand-input');
+      const list = document.getElementById('brand-dropdown-list');
+      if (inp) inp.value = brandName;
+      if (list) list.classList.add('hidden');
+      syncDeviceContext();
+    }
+
+    function openLangDropdown() {
+      filterLangDropdown();
+      const list = document.getElementById('lang-dropdown-list');
+      if (list) list.classList.remove('hidden');
+    }
+
+    function filterLangDropdown() {
+      const inp = document.getElementById('other-lang-input');
+      const list = document.getElementById('lang-dropdown-list');
+      if (!inp || !list) return;
+      const q = inp.value.toLowerCase().trim();
+      const filtered = LANGUAGE_OPTIONS.filter(l => !q || l.label.toLowerCase().includes(q) || l.code.includes(q));
+      list.innerHTML = filtered.map(l => `
+        <button type="button" onclick="selectOtherLang('${l.label.replace(/'/g, "\\'")}')" class="w-full text-left px-3 py-2 text-xs font-semibold hover:bg-blue-50 text-slate-800">
+          ${l.label}
+        </button>
+      `).join('');
+      list.classList.remove('hidden');
+      syncDeviceContext();
+    }
+
+    function selectOtherLang(langLabel) {
+      const inp = document.getElementById('other-lang-input');
+      const list = document.getElementById('lang-dropdown-list');
+      if (inp) inp.value = langLabel;
+      if (list) list.classList.add('hidden');
+      syncDeviceContext();
+    }
+
+    function syncDeviceContext() {
+      const ctx = getActiveContext();
+      const pill = document.getElementById('detected-device-pill');
+      if (pill) {
+        pill.textContent = `${ctx.model} • ${ctx.langLabel}`;
+      }
+      const chipsLabel = document.getElementById('chips-brand-label');
+      if (chipsLabel) {
+        chipsLabel.textContent = ctx.brand;
+      }
+      renderQuickChips();
+      const resSec = document.getElementById('diagnosis-result-section');
+      if (resSec && !resSec.classList.contains('hidden')) {
+        runDiagnosis(true);
+      }
+    }
+
+    function getTitleForContext(item, ctx) {
+      const b = (ctx.brand || '').toLowerCase();
+      if (ctx.os === 'ios' && item.title_ios) return item.title_ios;
+      if (b.includes('samsung') && item.title_samsung) return item.title_samsung;
+      if ((b.includes('xiaomi') || b.includes('redmi') || b.includes('poco')) && item.title_xiaomi) return item.title_xiaomi;
+      if (b.includes('honor') && item.title_honor) return item.title_honor;
+      return item.title;
+    }
+
+    function getExplanationForContext(item, ctx) {
+      const b = (ctx.brand || '').toLowerCase();
+      if (ctx.os === 'ios' && item.explanation_ios) return item.explanation_ios;
+      if (b.includes('samsung') && item.explanation_samsung) return item.explanation_samsung;
+      if ((b.includes('xiaomi') || b.includes('redmi') || b.includes('poco')) && item.explanation_xiaomi) return item.explanation_xiaomi;
+      return item.explanation;
+    }
+
+    function getStepsForContext(item, ctx) {
+      const b = (ctx.brand || '').toLowerCase();
+      if (ctx.os === 'ios' && Array.isArray(item.steps_ios) && item.steps_ios.length) return item.steps_ios;
+      if (b.includes('samsung') && Array.isArray(item.steps_samsung) && item.steps_samsung.length) return item.steps_samsung;
+      if ((b.includes('xiaomi') || b.includes('redmi') || b.includes('poco')) && Array.isArray(item.steps_xiaomi) && item.steps_xiaomi.length) return item.steps_xiaomi;
+      if (b.includes('honor') && Array.isArray(item.steps_honor) && item.steps_honor.length) return item.steps_honor;
+      return Array.isArray(item.steps) ? item.steps : [];
+    }
+
+    function renderQuickChips() {
+      const container = document.getElementById('quick-chips-container');
+      if (!container) return;
+      const ctx = getActiveContext();
+      const kb = getKb();
+      const brandLow = (ctx.brand || '').toLowerCase();
+
+      const matching = kb.filter(item => {
+        if (item.os !== 'all' && item.os !== ctx.os) return false;
+        if (item.brand && item.brand !== 'ყველა') {
+          const ib = item.brand.toLowerCase();
+          if (!brandLow.includes(ib) && !ib.includes(brandLow)) return false;
+        }
+        return true;
+      }).slice(0, 4);
+
+      container.innerHTML = matching.map(item => {
+        const label = getTitleForContext(item, ctx);
+        const safeQ = label.replace(/'/g, "\\'");
+        return `<button type="button" onclick="quickAsk('${safeQ}')" class="text-left text-[11px] font-semibold px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 border border-slate-200/80 transition">${label}</button>`;
+      }).join('');
+    }
+
+    function quickAsk(text) {
+      const inp = document.getElementById('problem-input');
+      if (inp) inp.value = text;
+      runDiagnosis();
+    }
+
+    function clearProblemInput() {
+      const inp = document.getElementById('problem-input');
+      if (inp) {
+        inp.value = '';
+        inp.focus();
+      }
+      removeUploadedPhoto();
+      state.currentDiagnosis = null;
+      const resSec = document.getElementById('diagnosis-result-section');
+      if (resSec) resSec.classList.add('hidden');
+      const quickBanner = document.getElementById('quick-service-banner');
+      if (quickBanner) quickBanner.classList.remove('hidden');
+      const chipsWrapper = document.getElementById('quick-chips-wrapper');
+      if (chipsWrapper) chipsWrapper.classList.remove('hidden');
+    }
+
+    function handlePhotoUpload(event) {
+      const file = event && event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+      if (file.size > 4 * 1024 * 1024) {
+        showToast('ფოტოს ზომა არ უნდა აღემატებოდეს 4MB-ს');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        state.uploadedPhoto = {
+          name: file.name,
+          dataUrl: e.target.result
+        };
+        document.getElementById('photo-preview-img').src = e.target.result;
+        document.getElementById('photo-preview-name').textContent = file.name;
+        document.getElementById('photo-preview-box').classList.remove('hidden');
+        document.getElementById('photo-upload-label').textContent = 'შეცვლა';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeUploadedPhoto() {
+      state.uploadedPhoto = null;
+      const fileInp = document.getElementById('problem-photo-input');
+      if (fileInp) fileInp.value = '';
+      const box = document.getElementById('photo-preview-box');
+      if (box) box.classList.add('hidden');
+      const lbl = document.getElementById('photo-upload-label');
+      if (lbl) lbl.textContent = 'ფოტო / სქრინი';
+    }
+
     function detectCurrentDevice() {
       const ua = (navigator.userAgent || '').toLowerCase();
       let os = 'android';
@@ -1571,23 +1785,94 @@
     }
 
     async function callGeminiDiagnosis(queryText, ctx, photoObj) {
-      // AI-ს გასაღები სერვერზეა (/api/diagnose), ბრაუზერში აღარ ჩანს
-      const payload = {
-        queryText: String(queryText || ''),
-        ctx: { brand: ctx.brand, model: ctx.model, os: ctx.os, langLabel: ctx.langLabel },
-        photo: (photoObj && photoObj.dataUrl) ? photoObj.dataUrl : null
-      };
-      const delays = [1000, 2000];
-      for (let attempt = 0; attempt <= delays.length; attempt++) {
+      // თუ საიტი გაშვებულია Vercel-ზე (საკუთარ დომენზე), იყენებს სერვერულ /api/diagnose ფუნქციას (სადაც GEMINI_API_KEY დაცულია)
+      const isHostedOnVercel = window.location.hostname.includes('vercel.app') || (window.location.protocol.startsWith('http') && !window.location.hostname.includes('googleusercontent') && !window.location.hostname.includes('localhost') && window.location.hostname !== '');
+      if (isHostedOnVercel) {
         try {
           const resp = await fetch('/api/diagnose', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              queryText,
+              ctx,
+              photo: photoObj ? photoObj.dataUrl : null
+            })
+          });
+          if (resp.ok) {
+            const parsed = await resp.json();
+            if (parsed && parsed.title && Array.isArray(parsed.steps) && parsed.steps.length > 0) {
+              return parsed;
+            }
+          }
+        } catch (e) {
+          // თუ სერვერმა დროებით არ უპასუხა, ჩაირთვება ლოკალური ბაზა
+        }
+      }
+
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const systemPrompt = `შენ ხარ Fix Me-ის პროფესიონალი სმარტფონების ტექნიკური ასისტენტი საქართველოში.
+მომხმარებლის მოწყობილობა: ბრენდი = "${ctx.brand}", მოდელი = "${ctx.model}", სისტემა = "${ctx.os === 'ios' ? 'iOS / iPhone' : 'Android'}", მენიუს ენა = "${ctx.langLabel}".
+მკაცრი წესები:
+1. უპასუხე გამართული ქართული ენით, მოკლედ, გასაგებად და პრაქტიკულად. არასდროს გამოიყენო სიტყვა „უბრალოდ“.
+2. მიეცი ინსტრუქცია მხოლოდ მითითებული ბრენდისა და სისტემის (${ctx.brand} / ${ctx.os}) მენიუს გზებით (არ ახსენო სხვა ბრენდები!). მენიუს პუნქტები დაწერე იმ ენაზე, რა ენაც აქვს მომხმარებელს მითითებული (${ctx.langLabel}), ან ინგლისურად ქართული განმარტებით.
+3. განსაზღვრე სერვისის ტარიფი:
+   - "20₾" (სტანდარტული პარამეტრების გამართვა, რეკლამები, ვიბრაცია, ფონტი, eSIM, Play Store)
+   - "35₾" (პაროლის აღდგენა, 2FA, App Store დავალიანება/რეგიონი)
+   - "50₾" (მონაცემების სრული გადატანა ახალ ტელეფონზე)
+   - "50₾-70₾" (USB კაბელით კომპიუტერთან შეერთება — ლოგოზე გაჭედვა, FRP ბლოკი)
+4. დააბრუნე მხოლოდ ვალიდური JSON სქემის მიხედვით.`;
+
+      const parts = [{ text: `მომხმარებლის პრობლემა: ${queryText}` }];
+      if (photoObj && photoObj.dataUrl && photoObj.dataUrl.includes(',')) {
+        const mimeMatch = photoObj.dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,/);
+        const base64Data = photoObj.dataUrl.split(',')[1];
+        if (mimeMatch && base64Data) {
+          parts.push({
+            inlineData: {
+              mimeType: mimeMatch[1],
+              data: base64Data
+            }
+          });
+        }
+      }
+
+      const payload = {
+        contents: [{ role: 'user', parts }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              title: { type: 'STRING' },
+              explanation: { type: 'STRING' },
+              steps: { type: 'ARRAY', items: { type: 'STRING' } },
+              warning: { type: 'STRING' },
+              priceLabel: { type: 'STRING' },
+              tier: { type: 'STRING' },
+              isTransferTool: { type: 'BOOLEAN' },
+              techNote: { type: 'STRING' }
+            },
+            required: ['title', 'explanation', 'steps', 'warning', 'priceLabel', 'tier', 'isTransferTool', 'techNote']
+          }
+        }
+      };
+
+      const delays = [1000, 2000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const resp = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
           });
-          if (resp.status === 429) return null;
           if (!resp.ok) throw new Error('HTTP ' + resp.status);
-          const parsed = await resp.json();
+          const data = await resp.json();
+          const rawText = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+          if (!rawText) throw new Error('Empty AI response');
+          const parsed = JSON.parse(rawText);
           if (parsed && parsed.title && Array.isArray(parsed.steps) && parsed.steps.length > 0) {
             return parsed;
           }
