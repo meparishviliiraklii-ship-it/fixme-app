@@ -1,0 +1,2625 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Fix Me — პერსონალური IT დახმარება და Remote სერვისი</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-page: #f4f7fb;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-soft: #e2e8f0;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+    }
+
+    body {
+      font-family: 'Noto Sans Georgian', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .card-elevated {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+      border-radius: 1.25rem;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      background: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+      border-radius: 0.5rem;
+      padding: 0.1rem 0.45rem;
+      font-weight: 700;
+      font-size: 0.85em;
+      margin: 0 0.15rem;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.6; }
+    }
+    .live-dot {
+      animation: pulseDot 1.6s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-12">
+
+  <!-- ზედა ჰედერი (ფარული 7x დაჭერით სპეციალისტის პანელი) -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <button type="button" id="brand-logo-trigger" onclick="handleSecretLogoTap()" class="flex items-center gap-2.5 text-left focus:outline-none select-none active:scale-95 transition-transform">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
+          FM
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-extrabold text-slate-900 text-base tracking-tight">Fix Me</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200">IT სერვისი</span>
+          </div>
+          <p class="text-[11px] text-slate-500 font-medium leading-tight">პერსონალური IT კონსულტაცია & Remote</p>
+        </div>
+      </button>
+
+      <!-- სპეციალისტის ცოცხალი სტატუსი და სწრაფი გადასვლა შეფასებებზე -->
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="scrollToReviews()" class="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">
+          <span>⭐</span>
+          <span id="header-rating-val">4.9</span>
+        </button>
+        <div id="header-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 live-dot"></span>
+          <span id="header-status-text">თავისუფალია</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-xl mx-auto px-4 pt-4 space-y-4">
+
+    <!-- შესვენების / არასამუშაო საათების ბანერი -->
+    <div id="break-mode-banner" class="hidden rounded-2xl bg-amber-50 border border-amber-200 p-3.5 flex items-start gap-3">
+      <span class="text-xl leading-none mt-0.5">🌙</span>
+      <div class="text-xs text-amber-900 leading-relaxed">
+        <p class="font-bold text-amber-950">სპეციალისტი ახლა შესვენებაზეა (არასამუშაო დრო)</p>
+        <p class="mt-0.5">შეგიძლიათ თავისუფლად გამოიყენოთ AI დიაგნოსტიკა ან დატოვოთ დისტანციური ჩართვის განაცხადი — დაბრუნებისთანავე (<span id="break-return-time-display" class="font-bold">10:00</span>) პირველს დაგიკავშირდებით.</p>
+      </div>
+    </div>
+
+    <!-- ცოცხალი შეკვეთის და რიგის ტრეკერი კლიენტისთვის -->
+    <section id="client-live-tracker" class="hidden card-elevated p-4 border-2 border-blue-200 bg-gradient-to-br from-blue-50/70 to-white">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-2">
+          <span id="tracker-badge" class="inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900">
+            ⏳ მოლოდინის რეჟიმი
+          </span>
+          <span id="tracker-order-id" class="text-[11px] font-mono font-bold text-slate-500">FX-0000</span>
+        </div>
+        <button type="button" onclick="dismissClientTracker()" class="text-[11px] font-semibold text-slate-400 hover:text-slate-600 px-2 py-0.5">
+          დამალვა ✕
+        </button>
+      </div>
+
+      <p id="tracker-main-message" class="text-sm font-bold text-slate-900 leading-snug">
+        განაცხადი მიღებულია. სპეციალისტი მალე დაგიკავშირდებათ.
+      </p>
+      <p id="tracker-sub-message" class="text-xs text-slate-600 mt-1">
+        მოწყობილობა: <span id="tracker-device" class="font-semibold"></span> • ტარიფი: <span id="tracker-price" class="font-bold text-blue-700"></span>
+      </p>
+
+      <!-- სესიის დასრულების შემდეგ სწრაფი შეფასების ფორმა -->
+      <div id="tracker-review-box" class="hidden mt-3 pt-3 border-t border-slate-200">
+        <p class="text-xs font-extrabold text-slate-800 mb-1.5">⭐ შეაფასეთ სპეციალისტის მომსახურება:</p>
+        <div class="flex items-center gap-1.5 mb-2" id="tracker-stars">
+          <button type="button" onclick="setTrackerStar(1)" data-star="1" class="text-2xl text-amber-400 transition transform active:scale-110">★</button>
+          <button type="button" onclick="setTrackerStar(2)" data-star="2" class="text-2xl text-amber-400 transition transform active:scale-110">★</button>
+          <button type="button" onclick="setTrackerStar(3)" data-star="3" class="text-2xl text-amber-400 transition transform active:scale-110">★</button>
+          <button type="button" onclick="setTrackerStar(4)" data-star="4" class="text-2xl text-amber-400 transition transform active:scale-110">★</button>
+          <button type="button" onclick="setTrackerStar(5)" data-star="5" class="text-2xl text-amber-400 transition transform active:scale-110">★</button>
+        </div>
+        <div class="flex gap-2">
+          <input type="text" id="tracker-review-comment" placeholder="მოკლე კომენტარი (მაგ. 10 წუთში მომიგვარეს)..." class="flex-1 text-xs rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:border-blue-500 bg-white" />
+          <button type="button" onclick="submitTrackerReview()" class="px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition">
+            გაგზავნა
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ნაბიჯი 1: მოწყობილობის და ენის არჩევა -->
+    <section class="card-elevated p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">1. რომელ მოწყობილობას ვამოწმებთ?</h2>
+        <span id="detected-device-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
+          ავტო-ამოცნობა
+        </span>
+      </div>
+
+      <!-- გადამრთველი: ამ ტელეფონს vs სხვა ტელეფონს -->
+      <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+        <button type="button" id="btn-mode-this" onclick="setDeviceMode('this')" class="py-2 px-3 rounded-lg text-xs font-extrabold bg-white text-blue-700 shadow-sm transition">
+          📱 ამ ტელეფონს
+        </button>
+        <button type="button" id="btn-mode-other" onclick="setDeviceMode('other')" class="py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+          📲 სხვა ტელეფონს
+        </button>
+      </div>
+
+      <!-- სხვა ტელეფონის არჩევის პანელი -->
+      <div id="other-device-panel" class="hidden pt-1 space-y-2.5 border-t border-slate-100">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="relative">
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">ბრენდი (აირჩიეთ ან ჩაწერეთ)</label>
+            <input type="text" id="other-brand-input" oninput="filterBrandDropdown()" onfocus="openBrandDropdown()" placeholder="მაგ. Samsung, iPhone, Xiaomi..." class="w-full text-xs font-semibold rounded-xl border border-slate-300 px-3 py-2.5 bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-500" autocomplete="off" />
+            <div id="brand-dropdown-list" class="hidden absolute left-0 right-0 top-full mt-1 max-h-48 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-lg z-20 divide-y divide-slate-100"></div>
+          </div>
+
+          <div class="relative">
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">ტელეფონის მენიუს ენა</label>
+            <input type="text" id="other-lang-input" oninput="filterLangDropdown()" onfocus="openLangDropdown()" placeholder="აირჩიეთ მენიუს ენა..." class="w-full text-xs font-semibold rounded-xl border border-slate-300 px-3 py-2.5 bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-500" autocomplete="off" />
+            <div id="lang-dropdown-list" class="hidden absolute left-0 right-0 top-full mt-1 max-h-48 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-lg z-20 divide-y divide-slate-100"></div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">მოდელი (არასავალდებულო)</label>
+          <input type="text" id="other-model-input" oninput="syncDeviceContext()" placeholder="მაგ. Galaxy A54, iPhone 13, Redmi Note 12..." class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-500" />
+        </div>
+      </div>
+
+      <!-- მიმდინარე მოწყობილობის ენის სწრაფი გადამრთველი -->
+      <div id="this-device-lang-bar" class="flex items-center justify-between gap-2 pt-1 text-xs">
+        <span class="text-slate-500 font-medium">მენიუს ენა:</span>
+        <div class="flex items-center gap-1">
+          <button type="button" onclick="setThisDeviceLang('en')" id="this-lang-en" class="px-2.5 py-1 rounded-lg font-bold bg-blue-600 text-white text-[11px]">English</button>
+          <button type="button" onclick="setThisDeviceLang('ka')" id="this-lang-ka" class="px-2.5 py-1 rounded-lg font-bold bg-slate-100 text-slate-700 text-[11px]">ქართული</button>
+          <button type="button" onclick="setThisDeviceLang('ru')" id="this-lang-ru" class="px-2.5 py-1 rounded-lg font-bold bg-slate-100 text-slate-700 text-[11px]">Русский</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ნაბიჯი 2: პრობლემის აღწერა და AI დიაგნოსტიკა -->
+    <section class="card-elevated p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">2. აღწერეთ პრობლემა</h2>
+        <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">უფასო დიაგნოსტიკა</span>
+      </div>
+
+      <div class="relative">
+        <textarea id="problem-input" rows="3" onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); runDiagnosis(); }" placeholder="მაგალითად: რეკლამები მივარდება ეკრანზე, App Store-დან ვერ ვიწერ აპლიკაციებს, დამავიწყდა პაროლი, დაბლოკილ ეკრანზე ფონი იცვლება..." class="w-full text-sm rounded-2xl border border-slate-300 p-3.5 pr-10 bg-slate-50/70 focus:bg-white focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 resize-none leading-relaxed"></textarea>
+        <button type="button" onclick="clearProblemInput()" title="გასუფთავება" class="absolute top-2.5 right-2.5 w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 flex items-center justify-center text-xs font-bold">
+          ✕
+        </button>
+      </div>
+
+      <!-- სქრინშოტის ატვირთვა და დიაგნოსტიკის გაშვება -->
+      <div class="flex items-center gap-2">
+        <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition">
+          <span>📷</span>
+          <span id="photo-upload-label">ფოტო / სქრინი</span>
+          <input type="file" id="problem-photo-input" accept="image/*" onchange="handlePhotoUpload(event)" class="hidden" />
+        </label>
+
+        <button type="button" id="btn-diagnose" onclick="runDiagnosis()" class="flex-1 py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white text-xs sm:text-sm font-extrabold shadow-sm transition flex items-center justify-center gap-2">
+          <span>🔍 პრობლემის შემოწმება</span>
+        </button>
+      </div>
+
+      <!-- ატვირთული ფოტოს პრევიუ -->
+      <div id="photo-preview-box" class="hidden flex items-center justify-between bg-blue-50 border border-blue-200 rounded-xl px-3 py-2 text-xs">
+        <div class="flex items-center gap-2 truncate">
+          <img id="photo-preview-img" src="" alt="Preview" class="w-9 h-9 rounded-lg object-cover border border-blue-300" />
+          <span id="photo-preview-name" class="font-semibold text-blue-900 truncate">სქრინშოტი მიმაგრებულია</span>
+        </div>
+        <button type="button" onclick="removeUploadedPhoto()" class="text-rose-600 font-bold px-2 py-1">წაშლა</button>
+      </div>
+
+      <!-- ყველაზე ხშირი პრობლემები -->
+      <div id="quick-chips-wrapper" class="pt-1">
+        <p class="text-[11px] font-bold text-slate-400 mb-2">ხშირი კითხვები (<span id="chips-brand-label">არჩეული მოწყობილობისთვის</span>):</p>
+        <div id="quick-chips-container" class="flex flex-wrap gap-1.5"></div>
+      </div>
+    </section>
+
+    <!-- ნაბიჯი 3: AI დიაგნოზისა და ინსტრუქციის შედეგი -->
+    <section id="diagnosis-result-section" class="hidden card-elevated p-4 space-y-3.5 border-2 border-blue-100">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+          <span class="text-xs font-extrabold text-blue-700 uppercase tracking-wide">AI დიაგნოზი</span>
+          <span id="res-brand-tag" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700"></span>
+        </div>
+        <button type="button" id="res-remote-top-btn" onclick="openRemoteModal()" class="text-xs font-extrabold px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">
+          📲 Remote (20₾)
+        </button>
+      </div>
+
+      <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-1.5">
+        <h3 id="res-title" class="text-base font-extrabold text-slate-900 leading-snug"></h3>
+        <p id="res-explanation" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
+      </div>
+
+      <!-- სპეციალური ინტერაქტიული მოდული: მონაცემების გადატანა -->
+      <div id="transfer-helper-box" class="hidden rounded-2xl bg-indigo-50/70 border border-indigo-200 p-3.5 space-y-2.5">
+        <p class="text-xs font-extrabold text-indigo-950">🔄 აირჩიეთ ძველი და ახალი ტელეფონი ზუსტი ინსტრუქციისთვის:</p>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] font-bold text-indigo-800 mb-1">საიდან (ძველი):</label>
+            <select id="transfer-from-brand" onchange="updateTransferInstructions()" class="w-full text-xs font-bold rounded-xl border border-indigo-200 bg-white px-2.5 py-2">
+              <option value="Samsung">Samsung</option>
+              <option value="iPhone">iPhone</option>
+              <option value="Xiaomi">Xiaomi / Redmi</option>
+              <option value="Android">სხვა Android</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-indigo-800 mb-1">სად (ახალი):</label>
+            <select id="transfer-to-brand" onchange="updateTransferInstructions()" class="w-full text-xs font-bold rounded-xl border border-indigo-200 bg-white px-2.5 py-2">
+              <option value="Samsung">Samsung</option>
+              <option value="iPhone">iPhone</option>
+              <option value="Xiaomi">Xiaomi / Redmi</option>
+              <option value="Android">სხვა Android</option>
+            </select>
+          </div>
+        </div>
+        <div id="transfer-dynamic-note" class="text-xs text-indigo-950 bg-white/90 rounded-xl p-2.5 border border-indigo-100 leading-relaxed"></div>
+      </div>
+
+      <!-- ნაბიჯ-ნაბიჯ ინსტრუქცია -->
+      <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-3.5 space-y-2.5">
+        <div class="flex items-center gap-1.5 text-xs font-extrabold text-emerald-900">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>რა შეგიძლიათ სცადოთ ახლავე:</span>
+        </div>
+        <ol id="res-steps-list" class="space-y-2.5 text-xs sm:text-sm text-slate-800 leading-relaxed"></ol>
+      </div>
+
+      <!-- გაფრთხილება -->
+      <div id="res-warning-box" class="rounded-2xl bg-amber-50 border border-amber-200 p-3 flex items-start gap-2.5">
+        <span class="text-base leading-none mt-0.5">⚠️</span>
+        <p id="res-warning-text" class="text-xs text-amber-950 font-medium leading-relaxed"></p>
+      </div>
+
+      <!-- სპეციალისტის დახმარების გამოძახება -->
+      <div class="pt-1 space-y-2">
+        <button type="button" id="res-remote-main-btn" onclick="openRemoteModal()" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2">
+          <span>📲 სპეციალისტის დისტანციური ჩართვა (20₾)</span>
+        </button>
+
+        <button type="button" onclick="openVipModal()" class="w-full py-2.5 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-amber-300 font-extrabold text-xs transition flex items-center justify-center gap-1.5">
+          <span>👑 პერსონალური VIP სტატუსი (100₾ / თვე)</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- მუდმივი სწრაფი ბარათი -->
+    <section id="quick-service-banner" class="card-elevated p-4 bg-gradient-to-br from-slate-900 to-slate-800 text-white space-y-3">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-blue-500/20 text-blue-300 border border-blue-400/30 mb-1">
+            სპეციალისტის დახმარება
+          </span>
+          <h3 class="text-sm sm:text-base font-extrabold leading-snug">ვერ აგვარებთ თავად? ჩავერთვებით დისტანციურად</h3>
+          <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+            AnyDesk-ით ან USB კაბელით 15-20 წუთში გაგისწორებთ პარამეტრებს სახლიდან გაუსვლელად.
+          </p>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <button type="button" onclick="openRemoteModal(true)" class="py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold transition text-center">
+          📲 დისტანციური ჩართვა (20₾-დან)
+        </button>
+        <button type="button" onclick="openVipModal()" class="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 text-amber-300 border border-amber-400/30 text-xs font-extrabold transition text-center">
+          👑 VIP სტატუსი (100₾)
+        </button>
+      </div>
+    </section>
+
+    <!-- მთავარი მენიუს ქვედა განყოფილება: ⭐ შეფასებები -->
+    <section id="reviews-section" class="card-elevated p-4 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+            <span>⭐ შეფასებები</span>
+            <span id="reviews-avg-badge" class="text-xs font-extrabold px-2 py-0.5 rounded-lg bg-amber-100 text-amber-900">4.9 / 5.0</span>
+          </h2>
+          <p class="text-[11px] text-slate-500 mt-0.5">მოგვარებული: <span id="solved-count-display" class="font-bold text-slate-700">140+</span> ქეისი • საშუალო დრო: 15 წთ</p>
+        </div>
+        <button type="button" onclick="togglePublicReviewForm()" class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-extrabold transition">
+          ✍️ შეფასების დაწერა
+        </button>
+      </div>
+
+      <!-- ახალი შეფასების დასაწერი ფორმა -->
+      <div id="public-review-form" class="hidden rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-700">აირჩიეთ შეფასება:</span>
+          <div class="flex items-center gap-1" id="public-stars-picker">
+            <button type="button" onclick="setPublicStar(1)" data-star="1" class="text-2xl text-amber-400">★</button>
+            <button type="button" onclick="setPublicStar(2)" data-star="2" class="text-2xl text-amber-400">★</button>
+            <button type="button" onclick="setPublicStar(3)" data-star="3" class="text-2xl text-amber-400">★</button>
+            <button type="button" onclick="setPublicStar(4)" data-star="4" class="text-2xl text-amber-400">★</button>
+            <button type="button" onclick="setPublicStar(5)" data-star="5" class="text-2xl text-amber-400">★</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input type="text" id="public-review-author" placeholder="თქვენი სახელი (მაგ. გიორგი)" class="text-xs rounded-xl border border-slate-300 px-3 py-2 bg-white focus:outline-none focus:border-blue-500" />
+          <input type="text" id="public-review-device" placeholder="მოდელი (მაგ. Samsung A54)" class="text-xs rounded-xl border border-slate-300 px-3 py-2 bg-white focus:outline-none focus:border-blue-500" />
+        </div>
+        <textarea id="public-review-text" rows="2" placeholder="დაწერეთ თქვენი გამოცდილება..." class="w-full text-xs rounded-xl border border-slate-300 p-2.5 bg-white focus:outline-none focus:border-blue-500 resize-none"></textarea>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="togglePublicReviewForm()" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-200">გაუქმება</button>
+          <button type="button" onclick="submitPublicReview()" class="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold">გამოქვეყნება</button>
+        </div>
+      </div>
+
+      <!-- შეფასებების სია -->
+      <div id="reviews-list-container" class="space-y-2 max-h-72 overflow-y-auto pr-0.5"></div>
+    </section>
+
+  </main>
+
+  <!-- მოდალი 1: დისტანციური ჩართვის მოთხოვნა -->
+  <div id="remote-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-blue-50 text-blue-700">პირდაპირი დახმარება</span>
+          <h3 class="text-base font-extrabold text-slate-900 mt-0.5">დისტანციური ჩართვის მოთხოვნა</h3>
+        </div>
+        <button type="button" onclick="closeRemoteModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="rounded-2xl bg-blue-50/80 border border-blue-200 p-3 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p class="text-[11px] font-bold text-blue-700">პრობლემა / სერვისი:</p>
+          <p id="remote-modal-case-title" class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">სტანდარტული დისტანციური გამართვა</p>
+          <p id="remote-modal-device-info" class="text-[11px] text-slate-600 mt-0.5"></p>
+        </div>
+        <div class="text-right shrink-0">
+          <span id="remote-modal-price-badge" class="inline-block text-sm font-extrabold px-3 py-1 rounded-xl bg-blue-600 text-white">20₾</span>
+          <p class="text-[10px] text-slate-500 mt-0.5">ზუსტდება ჩართვამდე</p>
+        </div>
+      </div>
+
+      <!-- მოსამზადებელი ინსტრუქციები -->
+      <div class="rounded-2xl border border-slate-200 p-3 space-y-2.5 bg-slate-50/60">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-slate-800">📋 ჩართვის ინსტრუქცია:</span>
+          <div class="flex gap-1 bg-slate-200/80 p-0.5 rounded-lg">
+            <button type="button" id="prep-tab-android" onclick="switchPrepTab('android')" class="px-2 py-1 rounded-md text-[11px] font-extrabold bg-white text-slate-900 shadow-sm">Android</button>
+            <button type="button" id="prep-tab-ios" onclick="switchPrepTab('ios')" class="px-2 py-1 rounded-md text-[11px] font-bold text-slate-600">iPhone</button>
+            <button type="button" id="prep-tab-usb" onclick="switchPrepTab('usb')" class="px-2 py-1 rounded-md text-[11px] font-bold text-slate-600">🔌 USB (PC)</button>
+          </div>
+        </div>
+
+        <div id="prep-content-android" class="text-xs text-slate-700 space-y-1.5 leading-relaxed">
+          <p>1. Play Store-დან გადმოწერეთ უფასო აპლიკაცია <b>AnyDesk</b>.</p>
+          <p>2. გახსენით და მოგვწერეთ ეკრანზე ნაჩვენები <b>9-ციფრიანი კოდი</b>.</p>
+          <p>3. დაკავშირებისას დააჭირეთ <b>Accept</b> და ჩართეთ <b>AnyDesk Control Plugin / Accessibility</b>, რომ სპეციალისტმა მაუსით გაგისწოროთ პარამეტრები.</p>
+        </div>
+
+        <div id="prep-content-ios" class="hidden text-xs text-slate-700 space-y-1.5 leading-relaxed">
+          <p>1. App Store-დან გადმოწერეთ უფასო აპლიკაცია <b>AnyDesk</b>.</p>
+          <p>2. გახსენით და მოგვწერეთ ეკრანზე ნაჩვენები <b>9-ციფრიანი კოდი</b>.</p>
+          <p>3. დაკავშირებისას დააჭირეთ <b>Accept</b> და შემდეგ <b>Start Broadcast</b> (ეკრანის გაზიარება) — სპეციალისტი დაინახავს ეკრანს და ნაბიჯ-ნაბიჯ გიკარნახებთ.</p>
+        </div>
+
+        <div id="prep-content-usb" class="hidden text-xs text-slate-700 space-y-1.5 leading-relaxed">
+          <p>1. Windows კომპიუტერში გადმოწერეთ უფასო <b>USB Redirector Client</b> (ლინკს სპეციალისტი გამოგიგზავნით).</p>
+          <p>2. შეაერთეთ ტელეფონი კომპიუტერზე ხარისხიანი <b>USB მონაცემთა კაბელით</b>.</p>
+          <p>3. ჩაწერეთ სპეციალისტის მოცემული კოდი — ტელეფონი დისტანციურად დაუკავშირდება სერვისის პროგრამას (<b>50₾–70₾</b>).</p>
+        </div>
+      </div>
+
+      <!-- კლიენტის საკონტაქტო მონაცემები -->
+      <div class="space-y-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">საკონტაქტო ნომერი (WhatsApp) *</label>
+            <input type="tel" id="remote-phone-input" placeholder="5XX XX XX XX" class="w-full text-xs font-semibold rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">AnyDesk კოდი (თუ უკვე გაქვთ)</label>
+            <input type="text" id="remote-anydesk-input" placeholder="მაგ. 123 456 789" class="w-full text-xs font-mono font-bold rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:border-blue-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">დამატებითი კომენტარი (არასავალდებულო)</label>
+          <input type="text" id="remote-note-input" placeholder="როდის გირჩევნიათ დაკავშირება..." class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:border-blue-500" />
+        </div>
+      </div>
+
+      <!-- საბანკო რეკვიზიტები -->
+      <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-slate-800">💳 საბანკო რეკვიზიტები (IBAN)</span>
+          <span class="text-[10px] font-semibold text-slate-500">გადახდა შედეგის ნახვისას</span>
+        </div>
+        <div id="client-iban-list" class="space-y-1.5 text-xs"></div>
+      </div>
+
+      <!-- უსაფრთხოებისა და 7-დღიანი თანხის დაბრუნების გარანტია -->
+      <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200 p-3 space-y-1.5 text-[11px] text-emerald-950 leading-relaxed">
+        <p class="font-extrabold text-emerald-900">🛡️ უსაფრთხოებისა და თანხის დაბრუნების გარანტია:</p>
+        <p>• <b>სპეციალისტის დახმარება:</b> საქმეს ასრულებს რეალური სპეციალისტი ოფიციალური საბანკო ანგარიშით. გადახდა ხდება AnyDesk-ით ჩართვისა და პრობლემის დადგენის შემდეგ, საბოლოო დადასტურებამდე.</p>
+        <p>• <b>100%-იანი კონტროლი და კონფიდენციალურობა:</b> შემოსვლა ხდება მხოლოდ თქვენი თანხმობით (<b>Accept</b>), ეკრანზე ხედავთ ყველა მოქმედებას, ნებისმიერ წამს შეგიძლიათ გაწყვიტოთ კავშირი (<b>Disconnect</b>), ხოლო საბანკო აპლიკაციებსა და პაროლებზე სისტემა ავტომატურად აშავებს ეკრანს.</p>
+        <p>• <b>7-დღიანი გარანტია:</b> თუ იგივე პროგრამული პრობლემა განმეორდა 7 დღეში — ვასწორებთ უფასოდ; თუ პრობლემა ვერ მოგვარდა — თანხა 100%-ით გიბრუნდებათ.</p>
+      </div>
+
+      <div class="space-y-2 pt-1">
+        <button type="button" onclick="submitRemoteOrder(true)" class="w-full py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2">
+          <span>💬 დაფიქსირება და WhatsApp-ში გაგზავნა</span>
+        </button>
+        <button type="button" onclick="submitRemoteOrder(false)" class="w-full py-2.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition">
+          📥 მხოლოდ განაცხადის დატოვება (რიგში ჩადგომა)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- მოდალი 2: პერსონალური VIP სტატუსი -->
+  <div id="vip-modal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-100 text-amber-900">პრიორიტეტული პაკეტი</span>
+          <h3 class="text-base font-extrabold text-slate-900 mt-0.5">👑 პერსონალური VIP სტატუსი (100₾ / თვე)</h3>
+        </div>
+        <button type="button" onclick="closeVipModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="rounded-2xl bg-slate-900 text-white p-4 space-y-2 text-xs leading-relaxed">
+        <p class="text-amber-300 font-extrabold text-sm">რა შედის 100₾-იან VIP პაკეტში (30 დღე):</p>
+        <p>✅ <b>ულიმიტო დისტანციური დახმარება</b> მთელი თვის განმავლობაში (თქვენი და ოჯახის წევრების ტელეფონებზე).</p>
+        <p>✅ <b>უპირატესი ჩართვა რიგის გარეშე</b> — თქვენი მოთხოვნა პირველი მუშავდება.</p>
+        <p>✅ <b>ანგარიშების უსაფრთხოება და მონაცემთა სარეზერვო კონტროლი</b> (iCloud / Google / WhatsApp).</p>
+      </div>
+
+      <div class="space-y-2.5">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">თქვენი სახელი და გვარი *</label>
+          <input type="text" id="vip-name-input" placeholder="მაგ. ნინო კაპანაძე" class="w-full text-xs font-semibold rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:border-blue-500" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">საკონტაქტო ნომერი (WhatsApp) *</label>
+          <input type="tel" id="vip-phone-input" placeholder="5XX XX XX XX" class="w-full text-xs font-semibold rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:border-blue-500" />
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-1.5 text-xs">
+        <span class="font-extrabold text-slate-800 block">💳 საბანკო რეკვიზიტები (IBAN):</span>
+        <div id="vip-iban-list" class="space-y-1.5"></div>
+      </div>
+
+      <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200 p-3 text-[11px] text-emerald-950 leading-relaxed">
+        <b>🛡️ გარანტია:</b> სპეციალისტის დახმარებას იღებთ პირდაპირ. მოქმედებს 7-დღიანი თანხის 100%-იანი დაბრუნების გარანტია, ხოლო AnyDesk-ით ჩართვა ხდება მხოლოდ თქვენი თანხმობით.
+      </div>
+
+      <button type="button" onclick="submitVipOrder()" class="w-full py-3 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-amber-300 font-extrabold text-xs sm:text-sm shadow-md transition">
+        👑 VIP სტატუსის გააქტიურება (100₾)
+      </button>
+    </div>
+  </div>
+
+  <!-- მოდალი 3: სპეციალისტის PIN კოდი -->
+  <div id="admin-pin-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-3xl p-5 space-y-4 shadow-2xl text-center">
+      <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-700 mx-auto flex items-center justify-center text-xl font-extrabold">
+        🔐
+      </div>
+      <div>
+        <h3 class="text-base font-extrabold text-slate-900">სპეციალისტის პანელი</h3>
+        <p class="text-xs text-slate-500 mt-0.5">შეიყვანეთ წვდომის PIN კოდი</p>
+      </div>
+      <input type="password" id="admin-pin-input" maxlength="6" inputmode="numeric" onkeyup="if(event.key==='Enter') verifyAdminPin()" placeholder="••••" class="w-full text-center text-xl tracking-[0.4em] font-extrabold rounded-2xl border border-slate-300 py-2.5 focus:outline-none focus:border-blue-600" />
+      <p id="admin-pin-error" class="hidden text-xs font-bold text-rose-600">არასწორი PIN კოდი</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="closeAdminPinModal()" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">გაუქმება</button>
+        <button type="button" onclick="verifyAdminPin()" class="py-2.5 rounded-xl bg-blue-600 text-white text-xs font-extrabold">შესვლა</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- მოდალი 4: სპეციალისტის სრული სამუშაო პანელი -->
+  <div id="admin-panel-modal" class="hidden fixed inset-0 z-50 bg-slate-100 overflow-y-auto">
+    <div class="max-w-2xl mx-auto min-h-screen bg-white shadow-xl flex flex-col">
+      <div class="sticky top-0 z-20 bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded bg-blue-600 text-[10px] font-extrabold">ADMIN</span>
+          <h3 class="text-sm font-extrabold">Fix Me — სპეციალისტის პანელი</h3>
+        </div>
+        <button type="button" onclick="closeAdminPanel()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold">
+          დახურვა ✕
+        </button>
+      </div>
+
+      <div class="grid grid-cols-3 bg-slate-100 p-1.5 gap-1 border-b border-slate-200">
+        <button type="button" id="admin-tab-orders" onclick="switchAdminTab('orders')" class="py-2 px-2 rounded-xl text-xs font-extrabold bg-white text-blue-700 shadow-sm">
+          📥 განაცხადები (<span id="admin-orders-badge">0</span>)
+        </button>
+        <button type="button" id="admin-tab-live" onclick="switchAdminTab('live')" class="py-2 px-2 rounded-xl text-xs font-bold text-slate-600">
+          🟢 AI ლაივი (<span id="admin-live-badge">0</span>)
+        </button>
+        <button type="button" id="admin-tab-kb" onclick="switchAdminTab('kb')" class="py-2 px-2 rounded-xl text-xs font-bold text-slate-600">
+          📚 ბაზა & ბანკი
+        </button>
+      </div>
+
+      <!-- ჩანართი 1: შემოსული განაცხადები -->
+      <div id="admin-view-orders" class="p-4 space-y-4">
+        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-toggle-break" onclick="toggleBreakMode()" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white shadow-sm transition">
+              🟢 აქტიური რეჟიმი
+            </button>
+            <div class="flex items-center gap-1 text-xs">
+              <span class="text-slate-500 font-semibold">დაბრუნება:</span>
+              <input type="text" id="admin-break-time-input" onchange="updateBreakReturnTime()" value="10:00" class="w-16 text-center font-bold rounded-lg border border-slate-300 py-1 bg-white" />
+            </div>
+          </div>
+          <span id="admin-queue-summary" class="text-[11px] font-bold text-slate-600">რიგში: 0</span>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2 text-center">
+          <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-2.5">
+            <p class="text-[10px] font-bold text-emerald-700">შემოსავალი</p>
+            <p id="stat-revenue" class="text-sm font-extrabold text-emerald-950 mt-0.5">0₾</p>
+          </div>
+          <div class="rounded-2xl bg-blue-50 border border-blue-200 p-2.5">
+            <p class="text-[10px] font-bold text-blue-700">დასრულებული</p>
+            <p id="stat-completed" class="text-sm font-extrabold text-blue-950 mt-0.5">0</p>
+          </div>
+          <div class="rounded-2xl bg-amber-50 border border-amber-200 p-2.5">
+            <p class="text-[10px] font-bold text-amber-700">აქტიური / რიგი</p>
+            <p id="stat-active" class="text-sm font-extrabold text-amber-950 mt-0.5">0</p>
+          </div>
+          <div class="rounded-2xl bg-rose-50 border border-rose-200 p-2.5">
+            <p class="text-[10px] font-bold text-rose-700">გადაუხდელი</p>
+            <p id="stat-unpaid" class="text-sm font-extrabold text-rose-950 mt-0.5">0</p>
+          </div>
+        </div>
+
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+          <button type="button" id="filter-orders-active" onclick="setOrderFilter('active')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white">
+            ⏳ მიმდინარე / რიგი
+          </button>
+          <button type="button" id="filter-orders-completed" onclick="setOrderFilter('completed')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">
+            ✅ დასრულებული (არქივი)
+          </button>
+          <button type="button" id="filter-orders-all" onclick="setOrderFilter('all')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">
+            📋 ყველა განაცხადი
+          </button>
+        </div>
+
+        <div id="admin-orders-list" class="space-y-3"></div>
+      </div>
+
+      <!-- ჩანართი 2: AI ლაივი -->
+      <div id="admin-view-live" class="hidden p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h4 class="text-xs font-extrabold text-slate-900">AI დიაგნოსტიკის ლაივ-ლოგები</h4>
+            <p class="text-[11px] text-slate-500">შეამოწმეთ ასისტენტის პასუხები და საჭიროებისას შეასწორეთ</p>
+          </div>
+          <button type="button" onclick="clearLiveLogs()" class="text-[11px] font-bold text-rose-600 hover:underline">გასუფთავება</button>
+        </div>
+        <div id="admin-live-list" class="space-y-3"></div>
+      </div>
+
+      <!-- ჩანართი 3: ცოდნის ბაზა, საბანკო IBAN და შეფასებების მართვა -->
+      <div id="admin-view-kb" class="hidden p-4 space-y-5">
+        <div class="rounded-2xl border border-slate-200 p-3.5 space-y-2.5 bg-slate-50/70">
+          <h4 class="text-xs font-extrabold text-slate-900">💳 საბანკო რეკვიზიტები (TBC / BOG IBAN)</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-1">მიმღების სახელი / გვარი (ან ი/მ)</label>
+              <input type="text" id="admin-iban-holder" placeholder="მაგ. ი/მ გიორგი ბერიძე" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 bg-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-1">საკონტაქტო WhatsApp ნომერი</label>
+              <input type="text" id="admin-whatsapp-number" placeholder="9955XXXXXXXX" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 bg-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-1">თიბისი ბანკი (TBC IBAN)</label>
+              <input type="text" id="admin-iban-tbc" placeholder="GE00TB..." class="w-full text-xs font-mono rounded-xl border border-slate-300 px-3 py-2 bg-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-1">საქართველოს ბანკი (BOG IBAN)</label>
+              <input type="text" id="admin-iban-bog" placeholder="GE00BG..." class="w-full text-xs font-mono rounded-xl border border-slate-300 px-3 py-2 bg-white" />
+            </div>
+          </div>
+          <button type="button" onclick="saveBankSettings()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-extrabold hover:bg-blue-700">
+            💾 რეკვიზიტების შენახვა
+          </button>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 p-3.5 space-y-2.5">
+          <h4 class="text-xs font-extrabold text-slate-900">➕ ახალი ქეისის დამატება / რედაქტირება</h4>
+          <input type="hidden" id="kb-edit-id" value="" />
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-1">სისტემა (OS)</label>
+              <select id="kb-new-os" class="w-full text-xs font-bold rounded-xl border border-slate-300 px-2.5 py-2 bg-white">
+                <option value="all">ყველა (Android + iOS)</option>
+                <option value="android">მხოლოდ Android</option>
+                <option value="ios">მხოლოდ iPhone / iOS</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-1">ბრენდი</label>
+              <select id="kb-new-brand" class="w-full text-xs font-bold rounded-xl border border-slate-300 px-2.5 py-2 bg-white">
+                <option value="ყველა">ყველა ბრენდი</option>
+                <option value="Samsung">Samsung</option>
+                <option value="Xiaomi">Xiaomi / Redmi</option>
+                <option value="iPhone">iPhone</option>
+                <option value="Honor">Honor</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-1">სერვისის ტარიფი</label>
+              <select id="kb-new-price" class="w-full text-xs font-bold rounded-xl border border-slate-300 px-2.5 py-2 bg-white">
+                <option value="20">20₾ — სტანდარტული</option>
+                <option value="35">35₾ — საშუალო სირთულე</option>
+                <option value="50">50₾ — რთული / გადატანა</option>
+                <option value="50-70">50₾-70₾ — USB კაბელით / რთული</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-bold text-slate-600 mb-1">პრობლემის სათაური *</label>
+            <input type="text" id="kb-new-title" placeholder="მაგ. Samsung-ზე რეკლამების გათიშვა" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-bold text-slate-600 mb-1">საკვანძო სიტყვები (მძიმით გამოყოფილი) *</label>
+            <input type="text" id="kb-new-keywords" placeholder="მაგ. რეკლამ, ამომხტარ, ბანერ, სპამ" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-bold text-slate-600 mb-1">მოკლე ახსნა *</label>
+            <textarea id="kb-new-explanation" rows="2" placeholder="რატომ ჩნდება ეს პრობლემა..." class="w-full text-xs rounded-xl border border-slate-300 p-2.5 resize-none"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-bold text-slate-600 mb-1">ნაბიჯები კლიენტისთვის (თითო ნაბიჯი ახალ ხაზზე) *</label>
+            <textarea id="kb-new-steps" rows="3" placeholder="1. შედით Settings > Apps...&#10;2. გამორთეთ..." class="w-full text-xs rounded-xl border border-slate-300 p-2.5 resize-none"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-1">უსაფრთხოების გაფრთხილება</label>
+              <input type="text" id="kb-new-warning" placeholder="რა არ უნდა წაშალოს..." class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-1">🔧 ტექნიკური მინიშნება სპეციალისტისთვის</label>
+              <input type="text" id="kb-new-technote" placeholder="AnyDesk / USB მინიშნება..." class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2" />
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            <button type="button" onclick="saveKbCase()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold hover:bg-emerald-700">
+              💾 შენახვა ბაზაში
+            </button>
+            <button type="button" id="kb-cancel-edit-btn" onclick="resetKbForm()" class="hidden px-3 py-2 rounded-xl bg-slate-200 text-slate-700 text-xs font-bold">
+              გაუქმება
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-extrabold text-slate-900">არსებული ცოდნის ბაზა (<span id="admin-kb-count">0</span>)</h4>
+            <button type="button" onclick="resetDefaultKb()" class="text-[11px] font-bold text-slate-500 hover:text-rose-600">საწყისის აღდგენა</button>
+          </div>
+          <div id="admin-kb-list" class="space-y-2 max-h-96 overflow-y-auto"></div>
+        </div>
+
+        <div class="space-y-2 pt-2 border-t border-slate-200">
+          <h4 class="text-xs font-extrabold text-slate-900">⭐ შეფასებების მართვა</h4>
+          <div id="admin-reviews-list" class="space-y-2 max-h-64 overflow-y-auto"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- შეტყობინების Toast -->
+  <div id="toast-banner" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-2xl shadow-xl border border-slate-700 max-w-[90vw] text-center"></div>
+
+  <script>
+    const STORAGE_KEYS = {
+      KB: 'fixme_kb_v4',
+      ORDERS: 'fixme_orders_v4',
+      LIVE: 'fixme_live_v4',
+      REVIEWS: 'fixme_reviews_v4',
+      BANK: 'fixme_bank_v4',
+      STATUS: 'fixme_status_v4',
+      BLACKLIST: 'fixme_blacklist_v4',
+      ACTIVE_ORDER_ID: 'fixme_active_order_id_v4'
+    };
+
+    const ADMIN_PIN = '0808';
+
+    const BRAND_OPTIONS = [
+      { name: 'Samsung', os: 'android' },
+      { name: 'iPhone (Apple)', os: 'ios' },
+      { name: 'Xiaomi / Redmi / Poco', os: 'android' },
+      { name: 'Honor', os: 'android' },
+      { name: 'Motorola', os: 'android' },
+      { name: 'Google Pixel', os: 'android' },
+      { name: 'Realme', os: 'android' },
+      { name: 'OnePlus', os: 'android' },
+      { name: 'OPPO', os: 'android' },
+      { name: 'Huawei', os: 'android' },
+      { name: 'სხვა Android', os: 'android' }
+    ];
+
+    const LANGUAGE_OPTIONS = [
+      { code: 'ka', label: 'ქართული' },
+      { code: 'en', label: 'English (ინგლისური)' },
+      { code: 'ru', label: 'Русский (რუსული)' },
+      { code: 'tr', label: 'Türkçe (თურქული)' },
+      { code: 'de', label: 'Deutsch (გერმანული)' },
+      { code: 'es', label: 'Español (ესპანური)' },
+      { code: 'fr', label: 'Français (ფრანგული)' },
+      { code: 'it', label: 'Italiano (იტალიური)' }
+    ];
+
+    const DEFAULT_KNOWLEDGE_BASE = [
+      {
+        id: 'kb-android-xiaomi-ads-1',
+        os: 'android',
+        brand: 'ყველა',
+        tier: 'remote_mobile',
+        price: 20,
+        priceLabel: '20₾',
+        usageCount: 18,
+        keywords: ['რეკლამ', 'მივარდება', 'ამომხტარ', 'ბანერ', 'სპამ', 'msa', 'ამოდის', 'ads', 'pop-up', 'popup', 'გაწმენდ', 'გავწმინდ', 'cleaner', 'booster'],
+        title: 'სპამ-რეკლამების სრული გათიშვა',
+        title_samsung: 'სპამ-რეკლამების სრული გათიშვა Samsung-ზე',
+        title_xiaomi: 'სპამ-რეკლამების სრული გათიშვა Xiaomi / Redmi-ზე',
+        title_honor: 'სპამ-რეკლამების სრული გათიშვა Honor-ზე',
+        explanation: 'ეკრანზე ამომხტარი რეკლამები გამოწვეულია Google Chrome-ის საიტების შეტყობინებებით ან ფონურად დაყენებული სარეკლამო აპლიკაციით (ხშირად „Cleaner / Booster“ ან „Wallpaper“ ტიპის).',
+        explanation_samsung: 'Samsung-ზე ეკრანზე ამომხტარი რეკლამები გამოწვეულია Google Chrome-ის საიტების შეტყობინებებით ან Play Store-დან გადმოწერილი სარეკლამო აპლიკაციით (ხშირად „Cleaner / Booster“ ან ფანრის/ფონების აპლიკაციით).',
+        explanation_xiaomi: 'Xiaomi / Redmi-ზე რეკლამები გამოწვეულია სისტემური სარეკლამო სერვისით (MSA), სისტემური აპლიკაციების რეკომენდაციებით და Chrome ბრაუზერის შეტყობინებებით.',
+        steps: [
+          'შედით Settings > Apps, დაალაგეთ სია ბოლო გამოყენების მიხედვით და წაშალეთ უცნობი ან „Cleaner / Booster“ აპლიკაციები.',
+          'გახსენით Google Chrome > სამი წერტილი (⋮) > Settings > Site settings > Notifications და გამორთეთ/დაბლოკეთ საეჭვო საიტები.'
+        ],
+        steps_samsung: [
+          'შედით Settings > Apps, დააჭირეთ ფილტრის/დალაგების ხატულას (Sort by) და აირჩიეთ Last used — წაშალეთ უცნობი ან „Cleaner / Booster“ აპლიკაცია, რომელიც რეკლამის ამოგდებისას სიის თავში ჩანს.',
+          'გახსენით Google Chrome > ზემოთ სამი წერტილი (⋮) > Settings > Site settings > Notifications და გამორთეთ/დაბლოკეთ ყველა საეჭვო საიტი.',
+          'შედით Settings > Samsung Account (ან Privacy) > Customization Service და გამორთეთ სარეკლამო შეთავაზებები (Direct marketing).'
+        ],
+        steps_xiaomi: [
+          'შედით Settings > Fingerprints, face data, and screen lock > Authorization & revocation და გამორთეთ msa (MIUI System Ads) და GetApps.',
+          'გათიშეთ პერსონალიზებული რეკლამები: Settings > Passwords & security > Privacy > Ad services > Personalized ad recommendations (Off).',
+          'სისტემურ აპლიკაციებში (File Manager, Downloads, Security, Music) შედით პარამეტრებში (Settings) და გამორთეთ Recommendations / Show ads.'
+        ],
+        steps_honor: [
+          'შედით Settings > Apps > Apps, დაალაგეთ სია ბოლო გამოყენების მიხედვით და წაშალეთ უცნობი ან „Cleaner / Booster“ აპლიკაციები.',
+          'გახსენით Google Chrome > სამი წერტილი (⋮) > Settings > Site settings > Notifications და გამორთეთ საეჭვო საიტები.'
+        ],
+        warning: 'სარეკლამო შეტყობინებების გათიშვა სრულიად უსაფრთხოა — არ დააჭიროთ ამომხტარ ბანერებს და არ გადმოწეროთ უცნობი „Cleaner“ პროგრამები.',
+        techNote: 'AnyDesk-ით ჩართვისას გახსენით Settings > Apps > Sort by Last used — სარეკლამო აპლიკაცია ხშირად უსახელო ხატულით ზის სიის თავში.'
+      },
+      {
+        id: 'kb-font-display-size-1',
+        os: 'all',
+        brand: 'ყველა',
+        tier: 'remote_mobile',
+        price: 20,
+        priceLabel: '20₾',
+        usageCount: 15,
+        keywords: ['ფონტ', 'შრიფტ', 'ასოებ', 'წარწერებ', 'ტექსტის ზომა', 'გადიდება', 'დაპატარავება', 'font size', 'display size', 'zoom', 'მსხვილი ასოები'],
+        title: 'შრიფტისა და ეკრანის ელემენტების გადიდება (Font & Display Size)',
+        title_samsung: 'შრიფტისა და ეკრანის ელემენტების გადიდება Samsung-ზე',
+        title_xiaomi: 'შრიფტისა და ეკრანის ელემენტების გადიდება Xiaomi / Redmi-ზე',
+        title_ios: 'შრიფტისა და ტექსტის ზომის გადიდება iPhone-ზე',
+        explanation: 'თუ ტელეფონში ასოები და ხატულები ზედმეტად პატარაა ან პირიქით — ზედმეტად გადიდებული, მათი ზომის შეცვლა მარტივად შეიძლება ეკრანის პარამეტრებიდან.',
+        steps: [
+          'შედით Settings > Display > Font size and style (ან Text size) და გადაწიეთ სლაიდერი სასურველ ზომაზე.',
+          'სურვილის შემთხვევაში გაზარდეთ ეკრანის საერთო მასშტაბიც (Display size / Screen zoom).'
+        ],
+        steps_samsung: [
+          'შედით Settings > Display > Font size and style.',
+          'ქვემოთ მოცემული სლაიდერით (Font size) გადაწიეთ წერტილი მარჯვნივ სასურველ ზომამდე (სურვილის შემთხვევაში ჩართეთ Bold font ასოების გასამუქებლად).',
+          'თუ ხატულებისა და ღილაკების გადიდებაც გსურთ: დაბრუნდით უკან Settings > Display > Screen zoom და გაზარდეთ მასშტაბი.'
+        ],
+        steps_xiaomi: [
+          'შედით Settings > Display > Text size (ან Font).',
+          'ქვედა სკალაზე აირჩიეთ სასურველი ზომა (S, M, L, XL ან XXL).',
+          'ასევე შეგიძლიათ შეხვიდეთ Settings > Additional settings > Accessibility > Vision > Display size და გაზარდოთ ეკრანის ელემენტების მასშტაბი.'
+        ],
+        steps_ios: [
+          'შედით Settings > Display & Brightness > Text Size და გადაწიეთ სლაიდერი მარჯვნივ.',
+          'უფრო დიდი შრიფტისთვის: შედით Settings > Accessibility > Display & Text Size > Larger Text, ჩართეთ Larger Accessibility Sizes და გაზარდეთ ზომა.',
+          'ხატულების გასადიდებლად: Settings > Display & Brightness > Display Zoom > Larger Text.'
+        ],
+        warning: 'ზედმეტად დიდი მასშტაბის (XXL) დაყენებისას ზოგიერთ აპლიკაციაში ღილაკები შეიძლება ეკრანის ქვედა ნაწილში ჩაიწიოს — შეარჩიეთ ოპტიმალური ზომა.',
+        techNote: 'სწრაფი 2-წუთიანი გასწორება Display > Font size / Screen zoom მენიუდან.'
+      },
+      {
+        id: 'kb-wallpaper-carousel-1',
+        os: 'android',
+        brand: 'ყველა',
+        tier: 'remote_mobile',
+        price: 20,
+        priceLabel: '20₾',
+        usageCount: 15,
+        keywords: ['carousel', 'wallpaper', 'screenlock', 'lock screen', 'ფონი', 'ფონის შეცვლა', 'ფონი თავისით', 'სურათები იცვლება', 'დაბლოკილ ეკრანზე', 'ეკრანის ფონი', 'კარუსელ', 'glance', 'dynamic lock'],
+        title: 'დაბლოკილ ეკრანზე ფონი თავისით იცვლება',
+        title_samsung: 'დაბლოკილ ეკრანზე ფონი თავისით იცვლება (Dynamic Lock screen)',
+        title_xiaomi: 'დაბლოკილ ეკრანზე ფონი თავისით იცვლება (Wallpaper Carousel)',
+        explanation: 'ტელეფონზე ჩაშენებულია სისტემური ფუნქცია, რომელიც ყოველ ჩართვაზე თავისით ცვლის დაბლოკილი ეკრანის სურათებს.',
+        explanation_samsung: 'Samsung-ზე ჩართულია Dynamic Lock screen (ან Samsung Global Goals), რომელიც ყოველ ჩართვაზე თავისით ცვლის დაბლოკილი ეკრანის ფონს.',
+        explanation_xiaomi: 'Xiaomi / Redmi-ზე ჩართულია Wallpaper Carousel, რომელიც ყოველ ჩართვაზე თავისით ცვლის დაბლოკილი ეკრანის ფონს.',
+        steps: [
+          'შედით Settings > Lock screen / Wallpaper და გამორთეთ Dynamic Lock screen ან Wallpaper Carousel.',
+          'ამის შემდეგ თავიდან დააყენეთ თქვენთვის სასურველი ფონი.'
+        ],
+        steps_samsung: [
+          'შედით Settings > Wallpaper and style > Change wallpapers.',
+          'ჩამოსქროლეთ ქვემოთ, დააჭირეთ Wallpaper services და აირჩიეთ None (გამორთეთ Dynamic Lock screen და Samsung Global Goals).',
+          'ამის შემდეგ თავიდან დააყენეთ თქვენთვის სასურველი ფონი Gallery-დან.'
+        ],
+        steps_xiaomi: [
+          'შედით Settings > Lock screen > Wallpaper Carousel და გამორთეთ Turn on (Off).',
+          'დამატებით შედით Settings > Apps > Manage apps, იპოვეთ Wallpaper Carousel და დააჭირეთ Disable / Uninstall updates.',
+          'ამის შემდეგ თავიდან დააყენეთ თქვენთვის სასურველი ფონი.'
+        ],
+        warning: 'ეს ფუნქცია სისტემურია და მისი გამორთვა სრულიად უსაფრთხოა — პირიქით, ზოგავს ბატარეასა და ინტერნეტს.',
+        techNote: 'Samsung-ზე: Settings > Wallpaper and style > Wallpaper services > None. Xiaomi-ზე: Settings > Lock screen > Wallpaper Carousel.'
+      },
+      {
+        id: 'kb-sound-vibration-1',
+        os: 'all',
+        brand: 'ყველა',
+        tier: 'remote_mobile',
+        price: 20,
+        priceLabel: '20₾',
+        usageCount: 12,
+        keywords: ['ვიბრაცია', 'ვიბრო', 'ხმა', 'ზარი', 'სმს', 'sms', 'მესიჯის ხმა', 'შეტყობინების ხმა', 'vibrate', 'sound', 'silent', 'უხმო'],
+        title: 'შეტყობინების (SMS) და ზარის ვიბრაციისა და ხმის ჩართვა',
+        title_samsung: 'შეტყობინების (SMS) და ზარის ვიბრაციის ჩართვა Samsung-ზე',
+        title_xiaomi: 'შეტყობინების (SMS) და ზარის ვიბრაციის ჩართვა Xiaomi / Redmi-ზე',
+        title_ios: 'შეტყობინების (SMS) და ზარის ვიბრაციის ჩართვა iPhone-ზე',
+        explanation: 'თუ SMS შეტყობინების ან ზარის მოსვლისას ტელეფონი არ ვიბრირებს, გამორთულია შეტყობინებების ვიბრაციის პარამეტრი ან ჩართულია „Do Not Disturb“ (არ შემაწუხოთ) რეჟიმი.',
+        steps: [
+          'შედით Settings > Sound & vibration და ჩართეთ Vibrate for calls / Vibrate on notifications.',
+          'გახსენით Messages (SMS აპლიკაცია) > Settings > Notifications და ჩართეთ Vibrate.'
+        ],
+        steps_samsung: [
+          'შედით Settings > Sounds and vibration და დარწმუნდით, რომ არჩეულია Sound ან Vibrate (და არა Mute).',
+          'ქვემოთ შედით Notification vibration და აირჩიეთ სასურველი ვიბრაციის რიტმი (არ უნდა ეწეროს Silent), ასევე შეამოწმეთ Vibration intensity და აუწიეთ Notifications-ის სლაიდერს.',
+          'კონკრეტულად SMS-ისთვის: გახსენით Messages > პროფილის ხატულა (ან ⋮) > Messages settings > Notifications > Incoming messages და ჩართეთ Vibrate.'
+        ],
+        steps_xiaomi: [
+          'შედით Settings > Sound & vibration და ჩართეთ Vibrate for calls და Vibrate in Silent mode.',
+          'კონკრეტულად SMS-ისთვის: გახსენით Messages > პროფილის ხატულა (ზემოთ მარჯვნივ) > Messages settings > Notifications > Incoming messages და ჩართეთ Vibrate.'
+        ],
+        steps_ios: [
+          'შედით Settings > Sounds & Haptics და ჩართეთ Play Haptics in Ring Mode და Play Haptics in Silent Mode.',
+          'ქვემოთ დააჭირეთ Text Tone > Haptics (ან Vibration) და აირჩიეთ სასურველი ვიბრაციის რიტმი (არ უნდა ეწეროს None).'
+        ],
+        warning: 'შეამოწმეთ ზედა სწრაფ პანელში, რომ შემთხვევით არ იყოს ჩართული „Do Not Disturb“ (მთვარის ხატულა), რაც ბლოკავს ხმასა და ვიბრაციას.',
+        techNote: 'Samsung-ზე ხშირად Notification vibration-ში არჩეულია Silent ან Vibration intensity-ში Notifications ჩაწეულია ნულზე.'
+      },
+      {
+        id: 'kb-ios-unpaid-billing-1',
+        os: 'ios',
+        brand: 'iPhone',
+        tier: 'remote_mobile',
+        price: 35,
+        priceLabel: '35₾',
+        usageCount: 12,
+        keywords: ['დავალიანება', 'verification required', 'billing problem', 'unpaid', 'გამოწერა', 'ფული ჩამომაჭრა', 'refund', 'reportaproblem'],
+        title: 'App Store დავალიანება ("Verification Required") ან გამოწერის გაუქმება',
+        explanation: 'როცა რომელიმე ფასიანი გამოწერის (Subscription) თანხა ბარათზე არასაკმარისი ბალანსის გამო ვერ ჩამოიჭრა, Apple ბლოკავს ახალი აპლიკაციების გადმოწერას და განახლებას.',
+        steps: [
+          'შედით Settings > [თქვენი სახელი] > Subscriptions და გააუქმეთ ყველა არასასურველი გამოწერა (Cancel Subscription).',
+          'შედით Settings > [თქვენი სახელი] > Payment & Shipping და დაამატეთ მოქმედი ბარათი დავალიანების დასაფარად.',
+          'თუ თანხა შემთხვევით ჩამოგეჭრათ, შედით ბრაუზერში საიტზე reportaproblem.apple.com, შედით თქვენი Apple ID-ით და მოითხოვეთ თანხის დაბრუნება (Request a refund).'
+        ],
+        warning: 'დავალიანების დაფარვამდე App Store უფასო აპლიკაციებსაც კი არ განაახლებს.',
+        techNote: 'დაეხმარეთ კლიენტს reportaproblem.apple.com-ზე განაცხადის შევსებაში.'
+      },
+      {
+        id: 'kb-android-playstore-pending-1',
+        os: 'android',
+        brand: 'ყველა',
+        tier: 'remote_mobile',
+        price: 20,
+        priceLabel: '20₾',
+        usageCount: 16,
+        keywords: ['play store', 'pending', 'ვერ ვიწერ', 'არ იწერს', 'download pending', 'google play', 'განახლება'],
+        title: 'Google Play Store "Pending" / აპლიკაციებს ვერ იწერს',
+        title_samsung: 'Google Play Store "Pending" / Samsung-ზე აპლიკაციებს ვერ იწერს',
+        title_xiaomi: 'Google Play Store "Pending" / Xiaomi-ზე აპლიკაციებს ვერ იწერს',
+        explanation: 'Play Store-ის ქეშის გაჭედვის ან ფონური განახლებების რიგის გამო ახალი აპლიკაციების გადმოწერა ჩერდება „Pending“ სტატუსზე.',
+        steps: [
+          'გახსენით Play Store > ზემოთ მარჯვნივ პროფილის ხატულა > Manage apps & device და დააჭირეთ Cancel all.',
+          'შედით Settings > Apps > Google Play Store > Storage > Clear cache და Clear data.',
+          'გადატვირთეთ ტელეფონი და სცადეთ თავიდან.'
+        ],
+        steps_samsung: [
+          'გახსენით Play Store > ზემოთ მარჯვნივ პროფილის ხატულა > Manage apps & device და გააუქმეთ მიმდინარე განახლებები (Cancel all).',
+          'შედით Settings > Apps > Google Play Store > Storage და დააჭირეთ Clear cache და Clear data.',
+          'იგივე გააკეთეთ Google Play Services-ზე (მხოლოდ Clear cache) და გადატვირთეთ Samsung.'
+        ],
+        steps_xiaomi: [
+          'გახსენით Play Store > პროფილის ხატულა > Manage apps & device > Cancel all.',
+          'შედით Settings > Apps > Manage apps > Google Play Store > Clear data > Clear all data.',
+          'გადატვირთეთ Xiaomi / Redmi და სცადეთ გადმოწერა.'
+        ],
+        warning: 'Play Store-ზე "Clear data"-ს დაჭერა სრულიად უსაფრთხოა — Google ანგარიშიდან არ გამოგაგდებთ.',
+        techNote: 'თუ Play Store მაინც არ იწერს, შეამოწმეთ Date & Time (Automatic date and time).'
+      },
+      {
+        id: 'kb-password-recovery-1',
+        os: 'all',
+        brand: 'ყველა',
+        tier: 'remote_mobile',
+        price: 35,
+        priceLabel: '35₾',
+        usageCount: 15,
+        keywords: ['პაროლი', 'დამავიწყდა', 'აღდგენა', 'password', 'forgot', 'icloud პაროლი', 'gmail პაროლი', '2fa', 'კოდი არ მოდის'],
+        title: 'დავიწყებული პაროლისა და ანგარიშის აღდგენა',
+        title_ios: 'Apple ID / iCloud პაროლის აღდგენა',
+        title_samsung: 'Google / Gmail ან Samsung Account პაროლის აღდგენა',
+        title_xiaomi: 'Google / Gmail ან Mi Account პაროლის აღდგენა',
+        explanation: 'თანამედროვე სმარტფონებზე პაროლის აღდგენა შესაძლებელია პირდაპირ სანდო მოწყობილობიდან ან მობილური ნომრის დადასტურებით.',
+        steps: [
+          'გამოიყენეთ ოფიციალური აღდგენის გვერდი (iforgot.apple.com ან accounts.google.com/signin/recovery).',
+          'დაადასტურეთ SMS კოდით ან სანდო მოწყობილობის ეკრანის კოდით.'
+        ],
+        steps_ios: [
+          'თუ Apple ID ჩართულია ამ iPhone-ში: შედით Settings > [თქვენი სახელი] > Sign-In & Security > Change Password და შეიყვანეთ ტელეფონის ეკრანის კოდი (Passcode).',
+          'თუ ანგარიშიდან გამოსული ხართ: გახსენით ბრაუზერი და შედით საიტზე iforgot.apple.com, შეიყვანეთ ელ-ფოსტა და მობილური ნომერი.',
+          'მიჰყევით ეკრანზე ნაჩვენებ დადასტურების ინსტრუქციას.'
+        ],
+        steps_samsung: [
+          'შედით Settings > Google > Manage your Google Account > Security > Password და დააჭირეთ Forgot password?.',
+          'დაადასტურეთ თქვენი ვინაობა თითის ანაბეჭდით / ეკრანის კოდით ან SMS კოდით.',
+          'თუ სხვა ტელეფონიდან აღადგენთ, გახსენით accounts.google.com/signin/recovery.'
+        ],
+        steps_xiaomi: [
+          'შედით Settings > Google > Manage your Google Account > Security > Password > Forgot password?.',
+          'დაადასტურეთ ეკრანის კოდით ან SMS კოდით და დააყენეთ ახალი პაროლი.'
+        ],
+        warning: 'არ სცადოთ პაროლის გამოცნობა 5-ჯერ ზედიზედ, რათა ანგარიში დროებით არ დაიბლოკოს უსაფრთხოების მიზნით.',
+        techNote: 'Apple ID-ზე თუ Recovery Key არ აქვს ჩართული, სანდო iPhone-დან Passcode-ით 2 წუთში იცვლება პაროლი.'
+      },
+      {
+        id: 'kb-slow-1',
+        os: 'all',
+        brand: 'ყველა',
+        tier: 'remote_mobile',
+        price: 20,
+        priceLabel: '20₾',
+        usageCount: 14,
+        keywords: ['ჭედავს', 'ნელა', 'გაიჭედა', 'lag', 'slow', 'მეხსიერება', 'ცხელდება', 'storage full'],
+        title: 'ტელეფონი ჭედავს და მეხსიერება გადავსებულია',
+        explanation: 'შენელება გამოწვეულია შიდა მეხსიერების გადავსებით (როცა 5GB-ზე ნაკლები თავისუფალი ადგილი რჩება) ან ფონურად ჩართული მძიმე აპლიკაციებით.',
+        steps: [
+          'შედით Settings > Storage და შეამოწმეთ, რომ თავისუფალი ადგილი იყოს მინიმუმ 5-8 GB.',
+          'გაასუფთავეთ მძიმე აპლიკაციების ქეში (TikTok, Instagram, Chrome) და გადატვირთეთ ტელეფონი.'
+        ],
+        steps_samsung: [
+          'შედით Settings > Device care > Storage და შეამოწმეთ, რომ თავისუფალი ადგილი იყოს მინიმუმ 5-8 GB.',
+          'დააჭირეთ Settings > Device care > Optimize now (ფონური პროცესების გასასუფთავებლად).',
+          'გაასუფთავეთ მძიმე აპლიკაციების ქეში: Settings > Apps > [აპლიკაცია] > Storage > Clear cache და გადატვირთეთ Samsung.'
+        ],
+        steps_xiaomi: [
+          'შედით Settings > About phone > Storage და შეამოწმეთ, რომ თავისუფალი ადგილი იყოს მინიმუმ 5-8 GB.',
+          'გახსენით ჩაშენებული Security აპლიკაცია და დააჭირეთ Cleaner / Boost speed.',
+          'გაასუფთავეთ მძიმე აპლიკაციების ქეში: Settings > Apps > Manage apps > [აპლიკაცია] > Clear data > Clear cache.'
+        ],
+        steps_ios: [
+          'შედით Settings > General > iPhone Storage და შეამოწმეთ, რომ თავისუფალი ადგილი იყოს მინიმუმ 5-8 GB.',
+          'გაასუფთავეთ Safari-ს ქეში: Settings > Safari > Clear History and Website Data, ასევე WhatsApp > Settings > Storage and Data > Manage Storage.',
+          'გააკეთეთ Force Restart (Volume Up -> Volume Down -> Power ღილაკზე დაჭერა ლოგოს გამოჩენამდე).'
+        ],
+        warning: 'თუ მეხსიერება 0 KB-მდეა დასული, არ გადატვირთოთ ტელეფონი სანამ 2-3 GB-ს არ გაათავისუფლებთ (წაშალეთ რამდენიმე მძიმე ვიდეო).',
+        techNote: 'Samsung-ზე შეამოწმეთ Device Care > Memory (RAM Plus) და TikTok/Telegram ქეში.'
+      },
+      {
+        id: 'kb-transfer-1',
+        os: 'all',
+        brand: 'ყველა',
+        tier: 'remote_mobile',
+        price: 50,
+        priceLabel: '50₾',
+        usageCount: 13,
+        isTransferTool: true,
+        keywords: ['გადატანა', 'მონაცემებ', 'ფოტოებ', 'კონტაქტებ', 'ახალ ტელეფონ', 'smart switch', 'clone', 'move to ios'],
+        title: 'პირადი მონაცემების გადატანა ახალ ტელეფონზე',
+        explanation: 'თითოეულ ბრენდს აქვს საკუთარი ოფიციალური პროგრამა ფოტოების, ვიდეოების, კონტაქტებისა და ჩატების უსაფრთხოდ გადასატანად.',
+        steps: [
+          'მიუთითეთ ზემოთ მოცემულ ველებში „საიდან (ძველი)“ და „სად (ახალი)“ ტელეფონის ბრენდი.',
+          'დატენეთ ორივე ტელეფონი მინიმუმ 60%-ზე და დააკავშირეთ ერთსა და იმავე Wi-Fi ქსელზე.'
+        ],
+        steps_samsung: [
+          'გახსენით Samsung-ზე ჩაშენებული აპლიკაცია Samsung Smart Switch (ახალზე აირჩიეთ Receive data, ძველზე — Send data).',
+          'დააკავშირეთ ორივე ტელეფონი კაბელით ან უსადენოდ (Wireless) და მონიშნეთ ფოტოები, კონტაქტები და აპლიკაციები.',
+          'დატენეთ ორივე ტელეფონი მინიმუმ 60%-ზე და დაელოდეთ გადატანის დასრულებას.'
+        ],
+        steps_xiaomi: [
+          'გახსენით Xiaomi-ზე ჩაშენებული აპლიკაცია Mi Mover (ახალზე აირჩიეთ New, ძველზე — Old).',
+          'დაასკანერეთ QR კოდი და მონიშნეთ ფოტოები, კონტაქტები და აპლიკაციები.',
+          'დატენეთ ორივე ტელეფონი მინიმუმ 60%-ზე და დაელოდეთ დასრულებას.'
+        ],
+        steps_ios: [
+          'თუ ძველიც iPhone-ია: მიიტანეთ ორივე iPhone ახლოს (Quick Start) და დაასკანერეთ ანიმაციური კოდი.',
+          'თუ ძველი Android-ია: ძველ ტელეფონზე Play Store-დან გადმოწერეთ Apple-ის ოფიციალური აპლიკაცია Move to iOS, ხოლო ახალი iPhone-ის ჩართვისას აირჩიეთ Move Data from Android.',
+          'დატენეთ ორივე ტელეფონი მინიმუმ 60%-ზე და დატოვეთ გვერდიგვერდ დასრულებამდე.'
+        ],
+        warning: 'არ წაშალოთ ძველი ტელეფონიდან მონაცემები (Reset), სანამ ახალ ტელეფონში არ გადაამოწმებთ ფოტოებს, კონტაქტებსა და WhatsApp-ის ჩატებს!',
+        techNote: 'Android -> iPhone გადატანისას Move to iOS მოითხოვს ახალი iPhone-ის საწყის ეკრანზე (Hello) ყოფნას.'
+      },
+      {
+        id: 'kb-delayed-notifications-1',
+        os: 'all',
+        brand: 'ყველა',
+        tier: 'remote_mobile',
+        price: 20,
+        priceLabel: '20₾',
+        usageCount: 11,
+        keywords: ['დაგვიანებით', 'მესიჯები არ მოდის', 'შეტყობინებები', 'whatsapp არ მოდის', 'viber არ რეკავს', 'notifications', 'autostart'],
+        title: 'WhatsApp / Viber შეტყობინებები მოდის დაგვიანებით',
+        explanation: 'ტელეფონის ენერგოდაზოგვის რეჟიმი თიშავს მესენჯერებს ფონურ რეჟიმში და შეტყობინებები მხოლოდ აპლიკაციის გახსნისას მოდის.',
+        steps: [
+          'შეამოწმეთ აპლიკაციის შეტყობინებების (Notifications) და ფონური მუშაობის (Battery Unrestricted) ნებართვები.',
+          'გამორთეთ დაბალი ენერგიის რეჟიმი (Power Saving).'
+        ],
+        steps_samsung: [
+          'დააჭირეთ თითი WhatsApp / Viber-ის ხატულას 2 წამით და აირჩიეთ App info (i ნიშანი).',
+          'შედით Battery განყოფილებაში და აირჩიეთ Unrestricted (შეუზღუდავი).',
+          'ასევე შედით Settings > Battery > Background usage limits > Never sleeping apps და დაამატეთ WhatsApp / Viber.'
+        ],
+        steps_xiaomi: [
+          'დააჭირეთ თითი WhatsApp / Viber-ის ხატულას 2 წამით და აირჩიეთ App info.',
+          'ჩართეთ Autostart და შედით Battery saver განყოფილებაში -> აირჩიეთ No restrictions.',
+          'გახსენით ბოლო აპლიკაციების მენიუ (Recent apps), დიდხანს დააჭირეთ WhatsApp-ს და დაადეთ ბოქლომი (Lock).'
+        ],
+        steps_ios: [
+          'შედით Settings > Notifications > WhatsApp (ან Viber) და ჩართეთ Allow Notifications.',
+          'შედით Settings > General > Background App Refresh და ჩართეთ WhatsApp / Viber-ისთვის.',
+          'გამორთეთ Low Power Mode: Settings > Battery > Low Power Mode (Off).'
+        ],
+        warning: 'ეს პარამეტრი უზრუნველყოფს ზარებისა და შეტყობინებების დროულ მიღებას მონაცემების შეცვლის გარეშე.',
+        techNote: 'Samsung-ზე აუცილებლად შეამოწმეთ Sleeping / Deep sleeping apps სია Device Care-ში.'
+      },
+      {
+        id: 'kb-esim-all-1',
+        os: 'all',
+        brand: 'ყველა',
+        tier: 'remote_mobile',
+        price: 20,
+        priceLabel: '20₾',
+        usageCount: 10,
+        keywords: ['esim', 'ესიმ', 'ე-სიმ', 'qr კოდი', 'cellular plan', 'eid', 'მაგთი esim', 'სილქნეტი esim', 'sim manager'],
+        title: 'eSIM-ის დაყენებისა და აქტივაციის პრობლემა',
+        explanation: 'eSIM-ის შეცდომა ხშირად გამოწვეულია QR კოდის მეორედ გამოყენების მცდელობით ან Wi-Fi ინტერნეტის არარსებობით.',
+        steps: [
+          'დარწმუნდით, რომ ტელეფონი დაკავშირებულია სტაბილურ Wi-Fi ქსელთან.',
+          'დაამატეთ eSIM QR კოდით პარამეტრების SIM მენიუდან.'
+        ],
+        steps_samsung: [
+          'დარწმუნდით, რომ Samsung დაკავშირებულია სტაბილურ Wi-Fi ქსელთან.',
+          'შედით Settings > Connections > SIM manager > Add eSIM > Scan QR code.',
+          'თუ QR კოდი უკვე გამოყენებულია სხვა მოწყობილობაზე, დააგენერირეთ ახალი QR კოდი Magti / Silknet / Cellfie აპლიკაციიდან.'
+        ],
+        steps_xiaomi: [
+          'დარწმუნდით, რომ Xiaomi დაკავშირებულია სტაბილურ Wi-Fi ქსელთან.',
+          'შედით Settings > Mobile networks > Manage eSIM > Add eSIM.',
+          'თუ QR კოდი უკვე გამოყენებულია, დააგენერირეთ ახალი QR კოდი ოპერატორის აპლიკაციიდან.'
+        ],
+        steps_ios: [
+          'დარწმუნდით, რომ iPhone დაკავშირებულია სტაბილურ Wi-Fi ქსელთან.',
+          'შედით Settings > Cellular > Add eSIM > Use QR Code.',
+          'თუ წერს "This code is no longer valid", დააგენერირეთ ახალი QR კოდი ოპერატორის აპლიკაციიდან.'
+        ],
+        warning: 'ჩინურ 2-სიმიან ვერსიებს eSIM-ის მხარდაჭერა ქარხნულად არ აქვს — გადაამოწმეთ EID ნომრის არსებობა (*#06#).',
+        techNote: 'აკრიფეთ *#06# — თუ ჩანს 32-ნიშნა EID ნომერი, ტელეფონს აქვს eSIM.'
+      },
+      {
+        id: 'kb-ios-calendar-spam-1',
+        os: 'ios',
+        brand: 'iPhone',
+        tier: 'remote_mobile',
+        price: 20,
+        priceLabel: '20₾',
+        usageCount: 11,
+        keywords: ['კალენდარ', 'calendar', 'hacked', 'ვირუსი', 'subscribed', 'შეტყობინებები მომდის'],
+        title: 'ვირუსული კალენდრის სპამი iPhone-ზე ("Your iPhone is Hacked")',
+        explanation: 'ეს არ არის რეალური ვირუსი — Safari-ში საეჭვო საიტზე შემთხვევით დადასტურებული კალენდრის გამოწერაა (Subscribed Calendar).',
+        steps: [
+          'გახსენით Settings > Calendar > Calendar Accounts (ძველ iOS-ზე: Passwords & Accounts).',
+          'იპოვეთ უცხო ჩანაწერი სახელით Subscribed Calendars (ან საეჭვო ლინკი).',
+          'დააჭირეთ მას და აირჩიეთ Delete Account.',
+          'დამატებით გაასუფთავეთ ბრაუზერი: Settings > Safari > Clear History and Website Data.'
+        ],
+        warning: 'არ გადმოწეროთ არანაირი "Antivirus" აპლიკაცია — კალენდრის წაშლისთანავე შეტყობინებები სრულად შეწყდება.',
+        techNote: 'სწრაფი 2-წუთიანი ქეისია AnyDesk-ით კარნახისას.'
+      },
+      {
+        id: 'kb-ios-carrier-lock-1',
+        os: 'ios',
+        brand: 'iPhone',
+        tier: 'remote_mobile',
+        price: 20,
+        priceLabel: '20₾',
+        usageCount: 9,
+        keywords: ['sim not supported', 'carrier lock', 'ოპერატორზე დაბლოკილი', 'ქსელს არ იჭერს', 'sim locked', 'უცხოური აიფონი'],
+        title: 'SIM Not Supported / ოპერატორზე დაბლოკილი iPhone (Carrier Lock)',
+        explanation: 'ტელეფონი ჩამოტანილია უცხოეთიდან (ხშირად აშშ-დან — AT&T, T-Mobile) და მიბმულია კონტრაქტით უცხოურ ოპერატორზე.',
+        steps: [
+          'შედით Settings > General > About და ჩამოსქროლეთ ქვემოთ ველამდე Carrier Lock.',
+          'თუ წერია No SIM restrictions — ტელეფონი თავისუფალია (შეამოწმეთ SIM ბარათი ან eSIM).',
+          'თუ წერია SIM Locked — ქართული ბარათი პირდაპირ არ იმუშავებს და საჭიროა ოფიციალური განბლოკვა (Unlock) ან R-SIM ჩიპი.'
+        ],
+        warning: 'არ განაახლოთ ან არ გაანულოთ R-SIM-ზე მომუშავე ტელეფონი სპეციალისტთან კონსულტაციის გარეშე.',
+        techNote: 'მეორადი iPhone-ის შემოწმებისას ყოველთვის პირველ რიგში Carrier Lock ველი შეამოწმეთ.'
+      },
+      {
+        id: 'kb-usb-redirector-1',
+        os: 'all',
+        brand: 'ყველა',
+        tier: 'usb_pc',
+        price: 60,
+        priceLabel: '50₾-70₾',
+        usageCount: 9,
+        keywords: ['usb', 'redirector', 'კაბელი', 'კომპიუტერით', 'frp', 'გუგლის ანგარიში', 'ლოგოზე გაიჭედა', 'bootloop', 'firmware', 'hard reset'],
+        title: '🔌 USB კაბელით შეერთება (ლოგოზე გაჭედვა / FRP ბლოკი)',
+        explanation: 'როცა ტელეფონი მენიუში არ შედის, ლოგოზეა გაჭედილი ან ქარხნული განულების (Hard Reset) შემდეგ ითხოვს ძველ Google ანგარიშს (FRP), საჭიროა Windows კომპიუტერითა და USB კაბელით დისტანციური შეერთება.',
+        steps: [
+          'მოამზადეთ Windows კომპიუტერი (ლეპტოპი ან PC) და ხარისხიანი USB მონაცემთა კაბელი.',
+          'გადმოწერეთ უფასო პროგრამა USB Redirector Client (სპეციალისტი მოგაწვდით პირდაპირ ბმულს).',
+          'დააჭირეთ ქვემოთ „დისტანციური ჩართვის“ ღილაკს — სპეციალისტი დისტანციურად მიიერთებს ტელეფონს და აღადგენს სისტემას.'
+        ],
+        warning: 'გამოიყენეთ მხოლოდ მონაცემთა გადამცემი (Data) USB კაბელი და არ გამოაერთოთ პროცესის მიმდინარეობისას.',
+        techNote: 'გამოიყენეთ USB Redirector Technician Edition (50₾–70₾ ტარიფი).'
+      },
+      {
+        id: 'kb-us-georgian-menu-1',
+        os: 'android',
+        brand: 'Samsung',
+        tier: 'info_only',
+        price: 20,
+        priceLabel: '20₾',
+        usageCount: 8,
+        keywords: ['ქართული მენიუ', 'ქართული ენა', 'ენა არ ყენდება', 'us samsung', 'ამერიკული სამსუნგი', 'მენიუს შეცვლა'],
+        title: 'ქართული მენიუ არ ყენდება / ნაწილობრივ გადადის (US Samsung / Motorola)',
+        explanation: 'ამერიკული ბაზრისთვის გამოშვებული მოდელები (US ვერსიები) არ არის საერთაშორისო (Global) და მათ ქარხნულ სისტემაში მხოლოდ ამერიკის რეგიონის ენებია ჩაშენებული — ამიტომ სპეციალისტის ჩარევითაც კი სრული ქართული მენიუ ვერ დაყენდება, თუმცა აპლიკაციები და კლავიატურა ჩვეულებრივად ქართულდება.',
+        steps: [
+          'ქართული კლავიატურის დასაყენებლად: Play Store-დან გადმოწერეთ Gboard > Settings > General management > Keyboard list and default > Gboard > Languages > Georgian.',
+          'აპლიკაციების ენის შესაცვლელად: შედით Settings > General management > App languages და აირჩიეთ ქართული იმ აპლიკაციებისთვის, რომლებსაც აქვთ მხარდაჭერა.'
+        ],
+        warning: 'არ სცადოთ უცხო რეგიონის Firmware-ის გადაწერა — ამერიკულ (Snapdragon U/U1) მოდელებზე სისტემა დაბლოკილია.',
+        techNote: 'შეამოწმეთ Model number (Settings > About phone) — თუ ბოლოში წერია U ან U1, სრული ქართული მენიუ არ ყენდება.'
+      },
+      {
+        id: 'kb-android-webview-1',
+        os: 'android',
+        brand: 'ყველა',
+        tier: 'remote_mobile',
+        price: 20,
+        priceLabel: '20₾',
+        usageCount: 8,
+        keywords: ['keeps stopping', 'აპლიკაციები იხურება', 'თავისით ითიშება', 'webview', 'crash'],
+        title: 'აპლიკაციები თავისით იხურება ("App keeps stopping")',
+        explanation: 'პრობლემა გამოწვეულია Google-ის სისტემური კომპონენტის (Android System WebView) წარუმატებელი განახლებით.',
+        steps: [
+          'შედით Settings > Apps და მოძებნეთ Android System WebView.',
+          'ზედა მარჯვენა კუთხეში დააჭირეთ სამ წერტილს (⋮) და აირჩიეთ Uninstall updates.',
+          'შედით Play Store-ში და განაახლეთ Android System WebView და Google Chrome.'
+        ],
+        warning: 'განახლებების წაშლა არ შლის თქვენს პირად ფაილებსა და ჩატებს.',
+        techNote: 'სწრაფი 3-წუთიანი ფიქსი AnyDesk-ით.'
+      }
+    ];
+
+    const DEFAULT_REVIEWS = [
+      {
+        id: 'rev-1',
+        author: 'გიორგი მ.',
+        device: 'Samsung Galaxy A54',
+        stars: 5,
+        text: 'ეკრანზე რეკლამები მივარდებოდა ყოველ წუთს. 10 წუთში დისტანციურად გამისწორა სპეციალისტმა.',
+        date: 'გუშინ'
+      },
+      {
+        id: 'rev-2',
+        author: 'მარიამ კ.',
+        device: 'iPhone 13',
+        stars: 5,
+        text: 'App Store-დან ვერაფერს ვიწერდი, საფოსტო ინდექსი და რეგიონი გამისწორეს სახლიდან გაუსვლელად.',
+        date: '3 დღის წინ'
+      },
+      {
+        id: 'rev-3',
+        author: 'ლევან თ.',
+        device: 'Redmi Note 12',
+        stars: 5,
+        text: 'დაბლოკილ ეკრანზე ფონი თავისით იცვლებოდა და მეხსიერებაც სავსე იყო — უფასო ინსტრუქციითაც კი მარტივად გავასწორე.',
+        date: '1 კვირის წინ'
+      }
+    ];
+
+    const DEFAULT_BANK = {
+      holder: '',
+      whatsapp: '995555000000',
+      tbc: '',
+      bog: ''
+    };
+
+    const DEFAULT_STATUS = {
+      isBreak: false,
+      returnTime: '10:00'
+    };
+
+    const INTENT_GROUPS = [
+      {
+        caseId: 'kb-android-xiaomi-ads-1',
+        os: 'android',
+        phrases: ['რეკლამები მივარდება', 'რეკლამა მივარდება', 'რეკლამა ამოდის', 'ეკრანზე რეკლამა'],
+        tokens: ['რეკლამ', 'ამომხტარ', 'ბანერ', 'სპამ', 'ads', 'popup', 'cleaner', 'booster']
+      },
+      {
+        caseId: 'kb-font-display-size-1',
+        os: 'all',
+        phrases: ['ფონტის გადიდება', 'შრიფტის გადიდება', 'ასოების გადიდება', 'ტექსტის ზომა'],
+        tokens: ['ფონტ', 'შრიფტ', 'ასოებ', 'წარწერებ', 'font', 'display size']
+      },
+      {
+        caseId: 'kb-wallpaper-carousel-1',
+        os: 'android',
+        phrases: ['ფონის შეცვლა', 'ფონი იცვლება', 'დაბლოკილ ეკრანზე ფონი', 'სურათები იცვლება'],
+        tokens: ['wallpaper', 'carousel', 'screenlock', 'კარუსელ', 'glance']
+      },
+      {
+        caseId: 'kb-sound-vibration-1',
+        os: 'all',
+        phrases: ['სმს შეტყობინებისას ვიბრაცია', 'ვიბრაციაც ქონდეს', 'მესიჯის ხმა', 'ზარის ვიბრაცია'],
+        tokens: ['ვიბრაცი', 'ვიბრო', 'სმს', 'sms', 'vibrate', 'silent']
+      }
+    ];
+
+    let state = {
+      deviceMode: 'this',
+      thisDevice: {
+        os: 'android',
+        brand: 'Android',
+        model: 'ამ ტელეფონი',
+        lang: 'en',
+        langLabel: 'English'
+      },
+      uploadedPhoto: null,
+      currentDiagnosis: null,
+      orderFilter: 'active',
+      trackerStars: 5,
+      publicStars: 5,
+      logoTapCount: 0,
+      logoTapTimer: null
+    };
+
+    function loadFromStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return JSON.parse(JSON.stringify(fallback));
+        return JSON.parse(raw);
+      } catch (e) {
+        return JSON.parse(JSON.stringify(fallback));
+      }
+    }
+
+    function saveToStorage(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast-banner');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 3200);
+    }
+
+    function getKb() {
+      const saved = loadFromStorage(STORAGE_KEYS.KB, null);
+      if (Array.isArray(saved) && saved.length > 0) return saved;
+      saveToStorage(STORAGE_KEYS.KB, DEFAULT_KNOWLEDGE_BASE);
+      return JSON.parse(JSON.stringify(DEFAULT_KNOWLEDGE_BASE));
+    }
+
+    function saveKb(list) {
+      saveToStorage(STORAGE_KEYS.KB, list);
+    }
+
+    function getOrders() {
+      return loadFromStorage(STORAGE_KEYS.ORDERS, []);
+    }
+
+    function saveOrders(list) {
+      saveToStorage(STORAGE_KEYS.ORDERS, list);
+    }
+
+    function getLiveLogs() {
+      return loadFromStorage(STORAGE_KEYS.LIVE, []);
+    }
+
+    function saveLiveLogs(list) {
+      saveToStorage(STORAGE_KEYS.LIVE, list);
+    }
+
+    function getReviews() {
+      const saved = loadFromStorage(STORAGE_KEYS.REVIEWS, null);
+      if (Array.isArray(saved) && saved.length > 0) return saved;
+      saveToStorage(STORAGE_KEYS.REVIEWS, DEFAULT_REVIEWS);
+      return JSON.parse(JSON.stringify(DEFAULT_REVIEWS));
+    }
+
+    function saveReviews(list) {
+      saveToStorage(STORAGE_KEYS.REVIEWS, list);
+    }
+
+    function getBank() {
+      return loadFromStorage(STORAGE_KEYS.BANK, DEFAULT_BANK);
+    }
+
+    function saveBank(obj) {
+      saveToStorage(STORAGE_KEYS.BANK, obj);
+    }
+
+    function getStatus() {
+      return loadFromStorage(STORAGE_KEYS.STATUS, DEFAULT_STATUS);
+    }
+
+    function saveStatus(obj) {
+      saveToStorage(STORAGE_KEYS.STATUS, obj);
+    }
+
+    function getBlacklist() {
+      return loadFromStorage(STORAGE_KEYS.BLACKLIST, []);
+    }
+
+    function saveBlacklist(list) {
+      saveToStorage(STORAGE_KEYS.BLACKLIST, list);
+    }
+
+    function getActiveContext() {
+      if (state.deviceMode === 'this') {
+        return {
+          mode: 'this',
+          os: state.thisDevice.os,
+          brand: state.thisDevice.brand,
+          model: state.thisDevice.model,
+          langLabel: state.thisDevice.langLabel
+        };
+      }
+      const brandVal = (document.getElementById('other-brand-input').value || 'Samsung').trim();
+      const langVal = (document.getElementById('other-lang-input').value || 'ქართული').trim();
+      const modelVal = (document.getElementById('other-model-input').value || '').trim();
+      const isIos = brandVal.toLowerCase().includes('iphone') || brandVal.toLowerCase().includes('apple') || brandVal.toLowerCase().includes('ipad');
+      return {
+        mode: 'other',
+        os: isIos ? 'ios' : 'android',
+        brand: brandVal || 'Samsung',
+        model: modelVal ? `${brandVal} ${modelVal}` : brandVal,
+        langLabel: langVal || 'ქართული'
+      };
+    }
+
+    function normalizeText(str) {
+      return (str || '').toString().toLowerCase().replace(/[^\w\sა-ჰ-]/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+// ... existing code ... -->
+    function detectCurrentDevice() {
+      const ua = (navigator.userAgent || '').toLowerCase();
+      let os = 'android';
+      let brand = 'Android';
+      let model = 'ამ ტელეფონი';
+
+      if (/iphone|ipad|ipod/.test(ua)) {
+        os = 'ios';
+        brand = 'iPhone';
+        model = 'iPhone';
+      } else if (/samsung|sm-/.test(ua)) {
+        os = 'android';
+        brand = 'Samsung';
+        model = 'Samsung Galaxy';
+      } else if (/xiaomi|redmi|poco|mi /.test(ua)) {
+        os = 'android';
+        brand = 'Xiaomi';
+        model = 'Xiaomi / Redmi';
+      } else if (/honor/.test(ua)) {
+        os = 'android';
+        brand = 'Honor';
+        model = 'Honor';
+      } else if (/motorola|moto/.test(ua)) {
+        os = 'android';
+        brand = 'Motorola';
+        model = 'Motorola';
+      } else if (/pixel/.test(ua)) {
+        os = 'android';
+        brand = 'Google Pixel';
+        model = 'Google Pixel';
+      }
+
+      const navLang = (navigator.language || 'en').toLowerCase();
+      let langCode = 'en';
+      let langLabel = 'English';
+      if (navLang.startsWith('ka')) {
+        langCode = 'ka';
+        langLabel = 'ქართული';
+      } else if (navLang.startsWith('ru')) {
+        langCode = 'ru';
+        langLabel = 'Русский';
+      }
+
+      state.thisDevice = { os, brand, model, lang: langCode, langLabel };
+      setThisDeviceLang(langCode);
+    }
+
+    function formatStepBadges(text) {
+      return (text || '').replace(/\b(Settings|Apps|Display|Font size and style|Screen zoom|Wallpaper and style|Sounds and vibration|Notifications|Messages|Storage|Device care|Smart Switch|Play Store|App Store|General|Cellular|Safari|Calendar|Privacy|Security|Authorization & revocation|Background usage limits|Unrestricted|Autostart|Manage apps|Clear cache|Clear data|Accept|Start Broadcast)\b/g, '<span class="step-badge">$1</span>');
+    }
+
+    function matchLocalKnowledgeBase(queryText, ctx) {
+      const kb = getKb();
+      const qNorm = normalizeText(queryText);
+      const brandLow = (ctx.brand || '').toLowerCase();
+
+      const candidates = kb.filter(item => {
+        if (item.os !== 'all' && item.os !== ctx.os) return false;
+        if (item.brand && item.brand !== 'ყველა') {
+          const ib = item.brand.toLowerCase();
+          if (!brandLow.includes(ib) && !ib.includes(brandLow)) return false;
+        }
+        return true;
+      });
+
+      for (const grp of INTENT_GROUPS) {
+        if (grp.os !== 'all' && grp.os !== ctx.os) continue;
+        const phraseMatch = grp.phrases.some(p => qNorm.includes(normalizeText(p)));
+        const tokenMatch = grp.tokens.some(t => qNorm.includes(normalizeText(t)));
+        if (phraseMatch || tokenMatch) {
+          const found = candidates.find(c => c.id === grp.caseId);
+          if (found) return found;
+        }
+      }
+
+      let bestItem = null;
+      let bestScore = 0;
+
+      for (const item of candidates) {
+        let keywordScore = 0;
+        const kws = Array.isArray(item.keywords) ? item.keywords : [];
+        for (const kw of kws) {
+          const kwNorm = normalizeText(kw);
+          if (kwNorm && qNorm.includes(kwNorm)) {
+            keywordScore += kwNorm.length >= 6 ? 4 : 3;
+          }
+        }
+        if (normalizeText(getTitleForContext(item, ctx)) === qNorm) {
+          keywordScore += 10;
+        }
+        if (keywordScore > 0) {
+          if (item.brand && item.brand !== 'ყველა' && brandLow.includes(item.brand.toLowerCase())) {
+            keywordScore += 2;
+          }
+          if (keywordScore > bestScore) {
+            bestScore = keywordScore;
+            bestItem = item;
+          }
+        }
+      }
+
+      if (bestItem) return bestItem;
+
+      return {
+        id: 'fallback-custom',
+        os: ctx.os,
+        brand: ctx.brand,
+        tier: 'remote_mobile',
+        price: 20,
+        priceLabel: '20₾',
+        isTransferTool: qNorm.includes('გადატან') || qNorm.includes('smart switch') || qNorm.includes('move to ios'),
+        title: `${ctx.model} — პროგრამული დიაგნოსტიკა და გამართვა`,
+        explanation: `თქვენს მიერ აღწერილი პრობლემა (${ctx.model}, მენიუს ენა: ${ctx.langLabel}) მოითხოვს სისტემური პარამეტრების ან აპლიკაციის ნებართვების შემოწმებას.`,
+        steps: ctx.os === 'ios'
+          ? [
+              'გადატვირთეთ iPhone (Force Restart) და შეამოწმეთ ინტერნეტ-კავშირი (Wi-Fi / Cellular).',
+              'შედით Settings > General > Software Update და დარწმუნდით, რომ სისტემა განახლებულია.',
+              'თუ პრობლემა კონკრეტულ აპლიკაციას ეხება, შედით Settings > [აპლიკაცია] და გადაამოწმეთ ნებართვები.'
+            ]
+          : [
+              `გადატვირთეთ ${ctx.brand} და შეამოწმეთ თავისუფალი მეხსიერება (მინიმუმ 5 GB).`,
+              'შედით Settings > Apps, იპოვეთ შესაბამისი აპლიკაცია > Storage > Clear cache.',
+              'თუ პარამეტრებში ვერ პოულობთ საჭირო განყოფილებას, დააჭირეთ ქვემოთ „სპეციალისტის დისტანციურ ჩართვას“.'
+            ],
+        warning: 'არ გააკეთოთ ქარხნული განულება (Factory Reset / Erase All) მონაცემების წინასწარ შენახვის გარეშე.',
+        techNote: 'სპეციალისტმა AnyDesk-ით შეამოწმოს კონკრეტული სიმპტომი.'
+      };
+    }
+
+    async function callGeminiDiagnosis(queryText, ctx, photoObj) {
+      // AI-ს გასაღები სერვერზეა (/api/diagnose), ბრაუზერში აღარ ჩანს
+      const payload = {
+        queryText: String(queryText || ''),
+        ctx: { brand: ctx.brand, model: ctx.model, os: ctx.os, langLabel: ctx.langLabel },
+        photo: (photoObj && photoObj.dataUrl) ? photoObj.dataUrl : null
+      };
+      const delays = [1000, 2000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const resp = await fetch('/api/diagnose', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (resp.status === 429) return null;
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const parsed = await resp.json();
+          if (parsed && parsed.title && Array.isArray(parsed.steps) && parsed.steps.length > 0) {
+            return parsed;
+          }
+        } catch (err) {
+          if (attempt === delays.length) return null;
+          await new Promise(r => setTimeout(r, delays[attempt]));
+        }
+      }
+      return null;
+    }
+
+    async function runDiagnosis(isSilentRefresh) {
+      const inp = document.getElementById('problem-input');
+      const queryText = (inp ? inp.value : '').trim();
+      if (!queryText && !state.uploadedPhoto) {
+        showToast('გთხოვთ აღწეროთ პრობლემა ან ატვირთოთ სქრინშოტი');
+        if (inp) inp.focus();
+        return;
+      }
+
+      const ctx = getActiveContext();
+      const btn = document.getElementById('btn-diagnose');
+      const chipsWrapper = document.getElementById('quick-chips-wrapper');
+      if (chipsWrapper) chipsWrapper.classList.add('hidden');
+
+      if (btn && !isSilentRefresh) {
+        btn.disabled = true;
+        btn.innerHTML = '<span>⏳ AI აანალიზებს პრობლემას...</span>';
+      }
+
+      let resultObj = null;
+      const effectiveQuery = queryText || 'სქრინშოტზე ნაჩვენები პრობლემის დიაგნოსტიკა';
+
+      const aiRes = await callGeminiDiagnosis(effectiveQuery, ctx, state.uploadedPhoto);
+      if (aiRes) {
+        const numericPrice = parseInt((aiRes.priceLabel || '20').replace(/[^\d]/g, ''), 10) || 20;
+        resultObj = {
+          id: 'ai-' + Date.now(),
+          os: ctx.os,
+          brand: ctx.brand,
+          tier: aiRes.tier || 'remote_mobile',
+          price: numericPrice,
+          priceLabel: aiRes.priceLabel || '20₾',
+          isTransferTool: !!aiRes.isTransferTool,
+          title: aiRes.title,
+          explanation: aiRes.explanation,
+          steps: aiRes.steps,
+          warning: aiRes.warning || 'არ გააკეთოთ ქარხნული განულება მონაცემების შენახვის გარეშე.',
+          techNote: aiRes.techNote || ''
+        };
+      } else {
+        const localItem = matchLocalKnowledgeBase(effectiveQuery, ctx);
+        resultObj = {
+          id: localItem.id,
+          os: ctx.os,
+          brand: ctx.brand,
+          tier: localItem.tier || 'remote_mobile',
+          price: localItem.price || 20,
+          priceLabel: localItem.priceLabel || '20₾',
+          isTransferTool: !!localItem.isTransferTool,
+          title: getTitleForContext(localItem, ctx),
+          explanation: getExplanationForContext(localItem, ctx),
+          steps: getStepsForContext(localItem, ctx),
+          warning: localItem.warning || '',
+          techNote: localItem.techNote || ''
+        };
+      }
+
+      if (btn && !isSilentRefresh) {
+        btn.disabled = false;
+        btn.innerHTML = '<span>🔍 პრობლემის შემოწმება</span>';
+      }
+
+      state.currentDiagnosis = resultObj;
+      renderDiagnosisResult(resultObj, ctx);
+
+      if (!isSilentRefresh) {
+        recordLiveSession(effectiveQuery, ctx, resultObj);
+      }
+    }
+
+    function renderDiagnosisResult(res, ctx) {
+      const sec = document.getElementById('diagnosis-result-section');
+      if (!sec) return;
+      sec.classList.remove('hidden');
+      document.getElementById('quick-service-banner').classList.add('hidden');
+
+      document.getElementById('res-brand-tag').textContent = `${ctx.model} • ${ctx.langLabel}`;
+      document.getElementById('res-title').textContent = res.title;
+      document.getElementById('res-explanation').textContent = res.explanation;
+
+      const priceText = res.priceLabel || '20₾';
+      document.getElementById('res-remote-top-btn').textContent = `📲 Remote (${priceText})`;
+      document.getElementById('res-remote-main-btn').innerHTML = `<span>📲 სპეციალისტის დისტანციური ჩართვა (${priceText})</span>`;
+
+      const transferBox = document.getElementById('transfer-helper-box');
+      if (res.isTransferTool) {
+        transferBox.classList.remove('hidden');
+        updateTransferInstructions();
+      } else {
+        transferBox.classList.add('hidden');
+      }
+
+      const stepsList = document.getElementById('res-steps-list');
+      stepsList.innerHTML = (res.steps || []).map((st, idx) => `
+        <li class="flex items-start gap-2.5">
+          <span class="w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+          <span>${formatStepBadges(st)}</span>
+        </li>
+      `).join('');
+
+      document.getElementById('res-warning-text').textContent = res.warning || 'მოქმედებების შესრულებამდე დარწმუნდით, რომ გაქვთ სტაბილური ინტერნეტი.';
+      sec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function updateTransferInstructions() {
+      const fromB = document.getElementById('transfer-from-brand').value;
+      const toB = document.getElementById('transfer-to-brand').value;
+      const noteEl = document.getElementById('transfer-dynamic-note');
+      if (!noteEl) return;
+
+      if (fromB === 'iPhone' && toB === 'iPhone') {
+        noteEl.innerHTML = '<b>iPhone → iPhone:</b> ჩართეთ ახალი iPhone, მიიტანეთ ძველთან ახლოს და გამოიყენეთ <b>Quick Start</b> (ეკრანზე გამოჩნდება ლურჯი ანიმაციური კოდი).';
+      } else if (toB === 'iPhone') {
+        noteEl.innerHTML = `<b>${fromB} → iPhone:</b> ძველ ტელეფონზე გადმოწერეთ <b>Move to iOS</b>, ხოლო ახალი iPhone-ის საწყის ეკრანზე (Apps & Data) აირჩიეთ <b>Move Data from Android</b>.`;
+      } else if (toB === 'Samsung') {
+        noteEl.innerHTML = `<b>${fromB} → Samsung:</b> ორივე ტელეფონზე გახსენით <b>Samsung Smart Switch</b> (ახალზე: Receive data, ძველზე: Send data) და დააკავშირეთ Wi-Fi-ით ან კაბელით.`;
+      } else if (toB === 'Xiaomi') {
+        noteEl.innerHTML = `<b>${fromB} → Xiaomi:</b> ორივე ტელეფონზე გახსენით <b>Mi Mover</b> (ახალზე: New, ძველზე: Old) და დაასკანერეთ QR კოდი.`;
+      } else {
+        noteEl.innerHTML = `<b>${fromB} → ${toB}:</b> გამოიყენეთ Google-ის სარეზერვო ასლი (<b>Settings > Google > Backup</b>) და ახალ ტელეფონში შეიყვანეთ იგივე Gmail ანგარიში.`;
+      }
+    }
+
+    function recordLiveSession(query, ctx, res) {
+      const logs = getLiveLogs();
+      logs.unshift({
+        id: 'live-' + Date.now(),
+        time: new Date().toLocaleTimeString('ka-GE', { hour: '2-digit', minute: '2-digit' }),
+        device: `${ctx.model} (${ctx.langLabel})`,
+        query: query,
+        answerTitle: res.title,
+        priceLabel: res.priceLabel || '20₾'
+      });
+      if (logs.length > 40) logs.length = 40;
+      saveLiveLogs(logs);
+      updateAdminBadges();
+    }
+
+    function renderIbanCards(targetId) {
+      const el = document.getElementById(targetId);
+      if (!el) return;
+      const bank = getBank();
+      const rows = [];
+      if (bank.holder) {
+        rows.push(`<p class="text-[11px] font-bold text-slate-700">მიმღები: <span class="text-slate-950">${bank.holder}</span></p>`);
+      }
+      if (bank.tbc) {
+        rows.push(`
+          <div class="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-2.5 py-1.5">
+            <div>
+              <span class="text-[10px] font-extrabold text-blue-700 block">TBC ბანკი</span>
+              <span class="font-mono font-bold text-slate-900 text-[11px]">${bank.tbc}</span>
+            </div>
+            <button type="button" onclick="copyIbanText('${bank.tbc}')" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-extrabold text-[11px] hover:bg-blue-100">კოპირება</button>
+          </div>
+        `);
+      }
+      if (bank.bog) {
+        rows.push(`
+          <div class="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-2.5 py-1.5">
+            <div>
+              <span class="text-[10px] font-extrabold text-orange-600 block">საქართველოს ბანკი</span>
+              <span class="font-mono font-bold text-slate-900 text-[11px]">${bank.bog}</span>
+            </div>
+            <button type="button" onclick="copyIbanText('${bank.bog}')" class="px-2.5 py-1 rounded-lg bg-orange-50 text-orange-700 font-extrabold text-[11px] hover:bg-orange-100">კოპირება</button>
+          </div>
+        `);
+      }
+      if (!bank.tbc && !bank.bog) {
+        rows.push(`<p class="text-[11px] text-slate-500">ანგარიშის ნომერი მოგეწოდებათ სპეციალისტთან ჩართვისას (გადახდა შედეგის ნახვისას).</p>`);
+      }
+      el.innerHTML = rows.join('');
+    }
+
+    function copyIbanText(iban) {
+      try {
+        const temp = document.createElement('textarea');
+        temp.value = iban;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        showToast('IBAN ანგარიში დაკოპირდა: ' + iban);
+      } catch (e) {
+        showToast('ანგარიში: ' + iban);
+      }
+    }
+
+    function openRemoteModal(isGeneric) {
+      const ctx = getActiveContext();
+      const diag = (!isGeneric && state.currentDiagnosis) ? state.currentDiagnosis : null;
+
+      document.getElementById('remote-modal-case-title').textContent = diag ? diag.title : 'სტანდარტული დისტანციური გამართვა';
+      document.getElementById('remote-modal-device-info').textContent = `${ctx.model} • ენა: ${ctx.langLabel}`;
+      document.getElementById('remote-modal-price-badge').textContent = diag ? (diag.priceLabel || '20₾') : '20₾';
+
+      if (diag && diag.tier === 'usb_pc') {
+        switchPrepTab('usb');
+      } else if (ctx.os === 'ios') {
+        switchPrepTab('ios');
+      } else {
+        switchPrepTab('android');
+      }
+
+      renderIbanCards('client-iban-list');
+      document.getElementById('remote-modal').classList.remove('hidden');
+    }
+
+    function closeRemoteModal() {
+      document.getElementById('remote-modal').classList.add('hidden');
+    }
+
+    function switchPrepTab(tab) {
+      ['android', 'ios', 'usb'].forEach(t => {
+        const btn = document.getElementById('prep-tab-' + t);
+        const content = document.getElementById('prep-content-' + t);
+        if (!btn || !content) return;
+        if (t === tab) {
+          btn.className = 'px-2 py-1 rounded-md text-[11px] font-extrabold bg-white text-slate-900 shadow-sm';
+          content.classList.remove('hidden');
+        } else {
+          btn.className = 'px-2 py-1 rounded-md text-[11px] font-bold text-slate-600';
+          content.classList.add('hidden');
+        }
+      });
+    }
+
+    function submitRemoteOrder(openWhatsapp) {
+      const phone = (document.getElementById('remote-phone-input').value || '').trim();
+      const anydesk = (document.getElementById('remote-anydesk-input').value || '').trim();
+      const note = (document.getElementById('remote-note-input').value || '').trim();
+
+      if (!phone || phone.replace(/\D/g, '').length < 9) {
+        showToast('გთხოვთ მიუთითოთ საკონტაქტო ნომერი');
+        document.getElementById('remote-phone-input').focus();
+        return;
+      }
+
+      const cleanPhone = phone.replace(/\D/g, '');
+      const blacklist = getBlacklist();
+      if (blacklist.some(b => cleanPhone.endsWith(b.slice(-9)))) {
+        showToast('ამ ნომრიდან განაცხადის გაგზავნა შეზღუდულია');
+        return;
+      }
+
+      const ctx = getActiveContext();
+      const diag = state.currentDiagnosis;
+      const caseTitle = diag ? diag.title : (document.getElementById('problem-input').value.trim() || 'დისტანციური დახმარება');
+      const priceLabel = diag ? (diag.priceLabel || '20₾') : '20₾';
+      const numericPrice = diag ? (diag.price || 20) : 20;
+
+      const orderId = 'FX-' + Math.floor(1000 + Math.random() * 9000);
+      const newOrder = {
+        id: orderId,
+        createdAt: new Date().toLocaleString('ka-GE', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }),
+        phone: phone,
+        anydesk: anydesk || 'არ არის მითითებული',
+        note: note,
+        device: `${ctx.model} (${ctx.langLabel})`,
+        caseTitle: caseTitle,
+        techNote: diag ? (diag.techNote || '') : '',
+        price: numericPrice,
+        priceLabel: priceLabel,
+        status: 'queued',
+        paid: false,
+        isVip: false
+      };
+
+      const orders = getOrders();
+      orders.unshift(newOrder);
+      saveOrders(orders);
+      saveToStorage(STORAGE_KEYS.ACTIVE_ORDER_ID, orderId);
+
+      closeRemoteModal();
+      renderClientTracker();
+      updateHeaderStatus();
+      updateAdminBadges();
+      showToast('განაცხადი მიღებულია! რიგის ნომერი: ' + orderId);
+
+      if (openWhatsapp) {
+        const bank = getBank();
+        const waNum = (bank.whatsapp || '995555000000').replace(/\D/g, '');
+        const msg = encodeURIComponent(
+          `გამარჯობა Fix Me! განაცხადი: ${orderId}\n` +
+          `📱 მოწყობილობა: ${newOrder.device}\n` +
+          `🔧 პრობლემა: ${newOrder.caseTitle}\n` +
+          `💰 ტარიფი: ${newOrder.priceLabel}\n` +
+          `🔢 AnyDesk: ${newOrder.anydesk}\n` +
+          `📞 ტელ: ${newOrder.phone}` +
+          (note ? `\n💬 კომენტარი: ${note}` : '')
+        );
+        window.open(`https://wa.me/${waNum}?text=${msg}`, '_blank');
+      }
+    }
+
+    function openVipModal() {
+      renderIbanCards('vip-iban-list');
+      document.getElementById('vip-modal').classList.remove('hidden');
+    }
+
+    function closeVipModal() {
+      document.getElementById('vip-modal').classList.add('hidden');
+    }
+
+    function submitVipOrder() {
+      const name = (document.getElementById('vip-name-input').value || '').trim();
+      const phone = (document.getElementById('vip-phone-input').value || '').trim();
+
+      if (!name || !phone || phone.replace(/\D/g, '').length < 9) {
+        showToast('გთხოვთ შეავსოთ სახელი და საკონტაქტო ნომერი');
+        return;
+      }
+
+      const ctx = getActiveContext();
+      const orderId = 'VIP-' + Math.floor(1000 + Math.random() * 9000);
+      const vipOrder = {
+        id: orderId,
+        createdAt: new Date().toLocaleString('ka-GE', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }),
+        phone: phone,
+        anydesk: 'VIP პრიორიტეტი',
+        note: `კლიენტი: ${name}`,
+        device: `${ctx.model} (${ctx.langLabel})`,
+        caseTitle: `👑 პერსონალური VIP სტატუსი (30 დღე) — ${name}`,
+        techNote: 'პრიორიტეტული VIP კლიენტი — მომსახურება რიგის გარეშე.',
+        price: 100,
+        priceLabel: '100₾',
+        status: 'queued',
+        paid: false,
+        isVip: true
+      };
+
+      const orders = getOrders();
+      orders.unshift(vipOrder);
+      saveOrders(orders);
+      saveToStorage(STORAGE_KEYS.ACTIVE_ORDER_ID, orderId);
+
+      closeVipModal();
+      renderClientTracker();
+      updateHeaderStatus();
+      updateAdminBadges();
+      showToast('VIP მოთხოვნა გაგზავნილია! კოდი: ' + orderId);
+
+      const bank = getBank();
+      const waNum = (bank.whatsapp || '995555000000').replace(/\D/g, '');
+      const msg = encodeURIComponent(
+        `👑 გამარჯობა Fix Me! მსურს პერსონალური VIP სტატუსის გააქტიურება (100₾ / თვე)\n` +
+        `კოდი: ${orderId}\n` +
+        `👤 სახელი: ${name}\n` +
+        `📞 ნომერი: ${phone}`
+      );
+      window.open(`https://wa.me/${waNum}?text=${msg}`, '_blank');
+    }
+
+    function renderClientTracker() {
+      const activeId = loadFromStorage(STORAGE_KEYS.ACTIVE_ORDER_ID, null);
+      const sec = document.getElementById('client-live-tracker');
+      if (!sec || !activeId) {
+        if (sec) sec.classList.add('hidden');
+        return;
+      }
+
+      const orders = getOrders();
+      const order = orders.find(o => o.id === activeId);
+      if (!order) {
+        sec.classList.add('hidden');
+        return;
+      }
+
+      sec.classList.remove('hidden');
+      document.getElementById('tracker-order-id').textContent = order.id;
+      document.getElementById('tracker-device').textContent = order.device;
+      document.getElementById('tracker-price').textContent = order.priceLabel;
+
+      const badge = document.getElementById('tracker-badge');
+      const mainMsg = document.getElementById('tracker-main-message');
+      const reviewBox = document.getElementById('tracker-review-box');
+      const statusCfg = getStatus();
+
+      if (order.status === 'completed') {
+        badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900';
+        badge.textContent = '✅ დასრულებულია';
+        mainMsg.textContent = 'სამუშაო წარმატებით დასრულდა! მოქმედებს 7-დღიანი გარანტია.';
+        reviewBox.classList.remove('hidden');
+      } else if (order.status === 'in_progress') {
+        badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-emerald-500 text-white';
+        badge.textContent = '🟢 სპეციალისტი მზადაა';
+        mainMsg.textContent = 'სპეციალისტი მზადაა დასახმარებლად! გთხოვთ გახსნათ AnyDesk და დაადასტუროთ კავშირი (Accept).';
+        reviewBox.classList.add('hidden');
+      } else {
+        const activeQueue = orders.filter(o => o.status === 'queued' || o.status === 'in_progress').reverse();
+        const pos = Math.max(1, activeQueue.findIndex(o => o.id === order.id) + 1);
+        badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900';
+        badge.textContent = `⏳ რიგში ხართ #${pos}`;
+        if (statusCfg.isBreak) {
+          mainMsg.textContent = `სპეციალისტი ახლა შესვენებაზეა — თქვენი განაცხადი ჩანიშნულია (#${pos}) და ${statusCfg.returnTime}-ზე დაგიკავშირდებით.`;
+        } else {
+          mainMsg.textContent = `სპეციალისტმა მიიღო თქვენი შეკვეთა — ამჟამად ასრულებს წინა ჩართვას. რიგში ხართ #${pos}.`;
+        }
+        reviewBox.classList.add('hidden');
+      }
+    }
+
+    function dismissClientTracker() {
+      saveToStorage(STORAGE_KEYS.ACTIVE_ORDER_ID, null);
+      document.getElementById('client-live-tracker').classList.add('hidden');
+    }
+
+    function setTrackerStar(val) {
+      state.trackerStars = val;
+      document.querySelectorAll('#tracker-stars button').forEach(btn => {
+        const s = parseInt(btn.getAttribute('data-star'), 10);
+        btn.className = s <= val ? 'text-2xl text-amber-400 transition transform active:scale-110' : 'text-2xl text-slate-300 transition transform active:scale-110';
+      });
+    }
+
+    function submitTrackerReview() {
+      const comment = (document.getElementById('tracker-review-comment').value || '').trim();
+      const activeId = loadFromStorage(STORAGE_KEYS.ACTIVE_ORDER_ID, null);
+      const orders = getOrders();
+      const order = orders.find(o => o.id === activeId);
+
+      const reviews = getReviews();
+      reviews.unshift({
+        id: 'rev-' + Date.now(),
+        author: 'დადასტურებული კლიენტი',
+        device: order ? order.device : 'სმარტფონი',
+        stars: state.trackerStars || 5,
+        text: comment || 'სწრაფი და ხარისხიანი დისტანციური დახმარება.',
+        date: 'ახლახანს'
+      });
+      saveReviews(reviews);
+      document.getElementById('tracker-review-comment').value = '';
+      renderReviews();
+      dismissClientTracker();
+      showToast('მადლობა შეფასებისთვის!');
+    }
+
+    function scrollToReviews() {
+      const el = document.getElementById('reviews-section');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function togglePublicReviewForm() {
+      const form = document.getElementById('public-review-form');
+      if (form) form.classList.toggle('hidden');
+    }
+
+    function setPublicStar(val) {
+      state.publicStars = val;
+      document.querySelectorAll('#public-stars-picker button').forEach(btn => {
+        const s = parseInt(btn.getAttribute('data-star'), 10);
+        btn.className = s <= val ? 'text-2xl text-amber-400' : 'text-2xl text-slate-300';
+      });
+    }
+
+    function submitPublicReview() {
+      const author = (document.getElementById('public-review-author').value || '').trim() || 'მომხმარებელი';
+      const device = (document.getElementById('public-review-device').value || '').trim() || 'სმარტფონი';
+      const text = (document.getElementById('public-review-text').value || '').trim();
+
+      if (!text) {
+        showToast('გთხოვთ დაწეროთ მოკლე შეფასება');
+        return;
+      }
+
+      const reviews = getReviews();
+      reviews.unshift({
+        id: 'rev-' + Date.now(),
+        author,
+        device,
+        stars: state.publicStars || 5,
+        text,
+        date: 'დღეს'
+      });
+      saveReviews(reviews);
+
+      document.getElementById('public-review-author').value = '';
+      document.getElementById('public-review-device').value = '';
+      document.getElementById('public-review-text').value = '';
+      document.getElementById('public-review-form').classList.add('hidden');
+      renderReviews();
+      showToast('თქვენი შეფასება გამოქვეყნდა!');
+    }
+
+    function renderReviews() {
+      const reviews = getReviews();
+      const container = document.getElementById('reviews-list-container');
+      if (!container) return;
+
+      const avg = reviews.length
+        ? (reviews.reduce((sum, r) => sum + (r.stars || 5), 0) / reviews.length).toFixed(1)
+        : '5.0';
+
+      const avgBadge = document.getElementById('reviews-avg-badge');
+      if (avgBadge) avgBadge.textContent = `${avg} / 5.0`;
+      const headerVal = document.getElementById('header-rating-val');
+      if (headerVal) headerVal.textContent = avg;
+
+      const solvedCount = 140 + getOrders().filter(o => o.status === 'completed').length;
+      const solvedEl = document.getElementById('solved-count-display');
+      if (solvedEl) solvedEl.textContent = solvedCount + '+';
+
+      container.innerHTML = reviews.map(r => {
+        const starsStr = '★'.repeat(r.stars || 5) + '☆'.repeat(5 - (r.stars || 5));
+        return `
+          <div class="rounded-2xl bg-slate-50/90 border border-slate-200/80 p-3 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-extrabold text-slate-900">${r.author}</span>
+                <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600">${r.device}</span>
+              </div>
+              <span class="text-xs font-bold text-amber-500 tracking-tight">${starsStr}</span>
+            </div>
+            <p class="text-xs text-slate-700 leading-relaxed">${r.text}</p>
+            <p class="text-[10px] text-slate-400">${r.date || ''}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateHeaderStatus() {
+      const statusCfg = getStatus();
+      const orders = getOrders();
+      const activeCount = orders.filter(o => o.status === 'queued' || o.status === 'in_progress').length;
+
+      const pill = document.getElementById('header-status-pill');
+      const txt = document.getElementById('header-status-text');
+      const breakBanner = document.getElementById('break-mode-banner');
+      const breakTimeDisp = document.getElementById('break-return-time-display');
+
+      if (breakTimeDisp) breakTimeDisp.textContent = statusCfg.returnTime || '10:00';
+
+      if (statusCfg.isBreak) {
+        if (breakBanner) breakBanner.classList.remove('hidden');
+        if (pill) pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold';
+        if (txt) txt.textContent = `შესვენება (${statusCfg.returnTime})`;
+      } else {
+        if (breakBanner) breakBanner.classList.add('hidden');
+        if (activeCount > 0) {
+          if (pill) pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold';
+          if (txt) txt.textContent = `დაკავებულია (რიგში: ${activeCount})`;
+        } else {
+          if (pill) pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold';
+          if (txt) txt.textContent = 'თავისუფალია';
+        }
+      }
+    }
+
+    function handleSecretLogoTap() {
+      state.logoTapCount++;
+      clearTimeout(state.logoTapTimer);
+      if (state.logoTapCount >= 7) {
+        state.logoTapCount = 0;
+        openAdminPinModal();
+        return;
+      }
+      state.logoTapTimer = setTimeout(() => {
+        state.logoTapCount = 0;
+      }, 2200);
+    }
+
+    function openAdminPinModal() {
+      document.getElementById('admin-pin-input').value = '';
+      document.getElementById('admin-pin-error').classList.add('hidden');
+      document.getElementById('admin-pin-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('admin-pin-input').focus(), 100);
+    }
+
+    function closeAdminPinModal() {
+      document.getElementById('admin-pin-modal').classList.add('hidden');
+    }
+
+    function verifyAdminPin() {
+      const val = (document.getElementById('admin-pin-input').value || '').trim();
+      if (val === ADMIN_PIN) {
+        closeAdminPinModal();
+        openAdminPanel();
+      } else {
+        document.getElementById('admin-pin-error').classList.remove('hidden');
+      }
+    }
+
+    function openAdminPanel() {
+      document.getElementById('admin-panel-modal').classList.remove('hidden');
+      syncAdminBreakControls();
+      renderAdminOrders();
+      renderAdminLiveLogs();
+      renderAdminKbAndSettings();
+      updateAdminBadges();
+    }
+
+    function closeAdminPanel() {
+      document.getElementById('admin-panel-modal').classList.add('hidden');
+      updateHeaderStatus();
+      renderClientTracker();
+    }
+
+    function switchAdminTab(tab) {
+      ['orders', 'live', 'kb'].forEach(t => {
+        const btn = document.getElementById('admin-tab-' + t);
+        const view = document.getElementById('admin-view-' + t);
+        if (!btn || !view) return;
+        if (t === tab) {
+          btn.className = 'py-2 px-2 rounded-xl text-xs font-extrabold bg-white text-blue-700 shadow-sm';
+          view.classList.remove('hidden');
+        } else {
+          btn.className = 'py-2 px-2 rounded-xl text-xs font-bold text-slate-600';
+          view.classList.add('hidden');
+        }
+      });
+    }
+
+    function updateAdminBadges() {
+      const orders = getOrders();
+      const activeCount = orders.filter(o => o.status !== 'completed').length;
+      const b1 = document.getElementById('admin-orders-badge');
+      if (b1) b1.textContent = activeCount;
+      const b2 = document.getElementById('admin-live-badge');
+      if (b2) b2.textContent = getLiveLogs().length;
+    }
+
+    function syncAdminBreakControls() {
+      const statusCfg = getStatus();
+      const btn = document.getElementById('btn-toggle-break');
+      const inp = document.getElementById('admin-break-time-input');
+      if (inp) inp.value = statusCfg.returnTime || '10:00';
+      if (btn) {
+        if (statusCfg.isBreak) {
+          btn.className = 'px-3 py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-white shadow-sm transition';
+          btn.textContent = '🌙 შესვენება (ჩართულია)';
+        } else {
+          btn.className = 'px-3 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white shadow-sm transition';
+          btn.textContent = '🟢 აქტიური რეჟიმი';
+        }
+      }
+    }
+
+    function toggleBreakMode() {
+      const statusCfg = getStatus();
+      statusCfg.isBreak = !statusCfg.isBreak;
+      saveStatus(statusCfg);
+      syncAdminBreakControls();
+      updateHeaderStatus();
+      renderClientTracker();
+      showToast(statusCfg.isBreak ? 'ჩაირთო შესვენების რეჟიმი' : 'ჩაირთო აქტიური სამუშაო რეჟიმი');
+    }
+
+    function updateBreakReturnTime() {
+      const statusCfg = getStatus();
+      statusCfg.returnTime = (document.getElementById('admin-break-time-input').value || '10:00').trim();
+      saveStatus(statusCfg);
+      updateHeaderStatus();
+      renderClientTracker();
+    }
+
+    function setOrderFilter(filter) {
+      state.orderFilter = filter;
+      ['active', 'completed', 'all'].forEach(f => {
+        const btn = document.getElementById('filter-orders-' + f);
+        if (!btn) return;
+        btn.className = f === filter
+          ? 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white'
+          : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700';
+      });
+      renderAdminOrders();
+    }
+
+    function renderAdminOrders() {
+      const orders = getOrders();
+      const revenue = orders.filter(o => o.paid).reduce((s, o) => s + (o.price || 0), 0);
+      const completedCount = orders.filter(o => o.status === 'completed').length;
+      const activeCount = orders.filter(o => o.status !== 'completed').length;
+      const unpaidCount = orders.filter(o => !o.paid).length;
+
+      document.getElementById('stat-revenue').textContent = revenue + '₾';
+      document.getElementById('stat-completed').textContent = completedCount;
+      document.getElementById('stat-active').textContent = activeCount;
+      document.getElementById('stat-unpaid').textContent = unpaidCount;
+      document.getElementById('admin-queue-summary').textContent = `რიგში: ${activeCount}`;
+
+      let list = orders;
+      if (state.orderFilter === 'active') {
+        list = orders.filter(o => o.status !== 'completed');
+      } else if (state.orderFilter === 'completed') {
+        list = orders.filter(o => o.status === 'completed');
+      }
+
+      const container = document.getElementById('admin-orders-list');
+      if (!list.length) {
+        container.innerHTML = `<div class="text-center py-8 text-xs text-slate-400 font-semibold">ამ კატეგორიაში განაცხადები არ არის</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map((o, idx) => {
+        const statusBadge = o.status === 'completed'
+          ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">✅ დასრულებული</span>'
+          : (o.status === 'in_progress'
+              ? '<span class="px-2 py-0.5 rounded bg-blue-600 text-white text-[10px] font-extrabold">🚀 მუშაობის პროცესში</span>'
+              : `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-extrabold">⏳ რიგში #${idx + 1}</span>`);
+
+        const paidBadge = o.paid
+          ? '<span class="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-extrabold">💳 გადახდილია</span>'
+          : '<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-extrabold">გადაუხდელი</span>';
+
+        return `
+          <div class="rounded-2xl border ${o.isVip ? 'border-amber-300 bg-amber-50/40' : 'border-slate-200 bg-white'} p-3.5 space-y-2.5 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-mono text-xs font-extrabold text-slate-900">${o.id}</span>
+                ${statusBadge}
+                ${paidBadge}
+              </div>
+              <span class="text-xs font-extrabold text-blue-700">${o.priceLabel}</span>
+            </div>
+
+            <div class="text-xs space-y-1">
+              <p class="font-extrabold text-slate-900">${o.caseTitle}</p>
+              <p class="text-slate-600">📱 ${o.device} • 📞 <b>${o.phone}</b> • AnyDesk: <span class="font-mono font-bold">${o.anydesk}</span></p>
+              ${o.note ? `<p class="text-slate-500">💬 ${o.note}</p>` : ''}
+              ${o.techNote ? `<p class="text-[11px] bg-blue-50 text-blue-900 px-2.5 py-1.5 rounded-xl border border-blue-100">🔧 <b>მინიშნება:</b> ${o.techNote}</p>` : ''}
+            </div>
+
+            <div class="flex flex-wrap gap-1.5 pt-1 border-t border-slate-100">
+              <button type="button" onclick="updateOrderStatus('${o.id}', 'queued', ${idx + 1})" class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-[11px] font-extrabold">
+                ⏳ რიგში ჩასმა
+              </button>
+              <button type="button" onclick="updateOrderStatus('${o.id}', 'in_progress', ${idx + 1})" class="px-2.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-extrabold">
+                🚀 დაწყება (მზად ვარ)
+              </button>
+              <button type="button" onclick="updateOrderStatus('${o.id}', 'completed', ${idx + 1})" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold">
+                ✅ დასრულება
+              </button>
+              <button type="button" onclick="toggleOrderPaid('${o.id}')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold">
+                ${o.paid ? '↩️ გადაუხდელი' : '💳 გადახდილია'}
+              </button>
+              <button type="button" onclick="blacklistOrderPhone('${o.phone}')" class="px-2 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold">
+                🚫 ბლოკი
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateOrderStatus(orderId, newStatus, queuePos) {
+      const orders = getOrders();
+      const idx = orders.findIndex(o => o.id === orderId);
+      if (idx === -1) return;
+
+      orders[idx].status = newStatus;
+      saveOrders(orders);
+      renderAdminOrders();
+      updateAdminBadges();
+      updateHeaderStatus();
+      renderClientTracker();
+
+      const o = orders[idx];
+      const cleanClientPhone = (o.phone || '').replace(/\D/g, '');
+      const waTarget = cleanClientPhone.startsWith('995') ? cleanClientPhone : ('995' + cleanClientPhone.slice(-9));
+      const statusCfg = getStatus();
+
+      let waMsg = '';
+      if (newStatus === 'queued') {
+        waMsg = statusCfg.isBreak
+          ? `გამარჯობა! Fix Me-ის სპეციალისტმა მიიღო თქვენი განაცხადი (${o.id}). ამჟამად არასამუშაო დროა — ჩანიშნული ხართ რიგში (#${queuePos}) და ${statusCfg.returnTime}-ზე პირველს დაგიკავშირდებით.`
+          : `გამარჯობა! Fix Me-ის სპეციალისტმა მიიღო თქვენი შეკვეთა (${o.id}). ამჟამად ვასრულებ წინა ჩართვას — რიგში ხართ #${queuePos} და მალე დაგიკავშირდებით.`;
+      } else if (newStatus === 'in_progress') {
+        waMsg = `გამარჯობა! Fix Me-ის სპეციალისტი თავისუფალია და მზადაა დასახმარებლად (${o.id}). გთხოვთ გახსნათ AnyDesk და დამიდასტუროთ კავშირი (Accept).`;
+      } else if (newStatus === 'completed') {
+        waMsg = `თქვენი განაცხადი (${o.id}) წარმატებით დასრულდა! მოქმედებს 7-დღიანი გარანტია. მადლობა რომ სარგებლობთ Fix Me-ით.`;
+      }
+
+      if (waMsg && waTarget.length >= 11) {
+        window.open(`https://wa.me/${waTarget}?text=${encodeURIComponent(waMsg)}`, '_blank');
+      }
+    }
+
+    function toggleOrderPaid(orderId) {
+      const orders = getOrders();
+      const idx = orders.findIndex(o => o.id === orderId);
+      if (idx === -1) return;
+      orders[idx].paid = !orders[idx].paid;
+      saveOrders(orders);
+      renderAdminOrders();
+    }
+
+    function blacklistOrderPhone(phone) {
+      const clean = (phone || '').replace(/\D/g, '');
+      if (!clean) return;
+      const bl = getBlacklist();
+      if (!bl.includes(clean)) {
+        bl.push(clean);
+        saveBlacklist(bl);
+      }
+      showToast('ნომერი დაემატა შავ სიაში: ' + phone);
+    }
+
+    function renderAdminLiveLogs() {
+      const logs = getLiveLogs();
+      const container = document.getElementById('admin-live-list');
+      if (!container) return;
+      if (!logs.length) {
+        container.innerHTML = `<div class="text-center py-8 text-xs text-slate-400 font-semibold">AI ლაივ-ლოგები ჯერ ცარიელია</div>`;
+        return;
+      }
+      container.innerHTML = logs.map(l => `
+        <div class="rounded-2xl border border-slate-200 p-3 space-y-1 bg-slate-50/60">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-bold text-blue-700">${l.device}</span>
+            <span class="text-slate-400">${l.time} • ${l.priceLabel}</span>
+          </div>
+          <p class="text-xs font-semibold text-slate-800">❓ „${l.query}“</p>
+          <p class="text-xs text-emerald-800 font-bold">🤖 პასუხი: ${l.answerTitle}</p>
+        </div>
+      `).join('');
+    }
+
+    function clearLiveLogs() {
+      saveLiveLogs([]);
+      renderAdminLiveLogs();
+      updateAdminBadges();
+    }
+
+    function renderAdminKbAndSettings() {
+      const bank = getBank();
+      document.getElementById('admin-iban-holder').value = bank.holder || '';
+      document.getElementById('admin-whatsapp-number').value = bank.whatsapp || '';
+      document.getElementById('admin-iban-tbc').value = bank.tbc || '';
+      document.getElementById('admin-iban-bog').value = bank.bog || '';
+
+      const kb = getKb();
+      document.getElementById('admin-kb-count').textContent = kb.length;
+      const kbList = document.getElementById('admin-kb-list');
+      kbList.innerHTML = kb.map(item => `
+        <div class="rounded-xl border border-slate-200 p-2.5 flex items-center justify-between gap-2 bg-white">
+          <div class="min-w-0">
+            <p class="text-xs font-extrabold text-slate-900 truncate">${item.title}</p>
+            <p class="text-[10px] text-slate-500">OS: ${item.os} • ბრენდი: ${item.brand} • ტარიფი: ${item.priceLabel}</p>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="editKbCase('${item.id}')" class="px-2 py-1 rounded-lg bg-blue-50 text-blue-700 text-[11px] font-bold">რედაქტ.</button>
+            <button type="button" onclick="deleteKbCase('${item.id}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 text-[11px] font-bold">წაშლა</button>
+          </div>
+        </div>
+      `).join('');
+
+      const reviews = getReviews();
+      const revList = document.getElementById('admin-reviews-list');
+      revList.innerHTML = reviews.map(r => `
+        <div class="rounded-xl border border-slate-200 p-2.5 flex items-center justify-between gap-2 bg-white text-xs">
+          <div class="min-w-0">
+            <p class="font-bold text-slate-900">${r.author} (${'★'.repeat(r.stars || 5)})</p>
+            <p class="text-slate-600 truncate">${r.text}</p>
+          </div>
+          <button type="button" onclick="deleteReviewItem('${r.id}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 text-[11px] font-bold shrink-0">წაშლა</button>
+        </div>
+      `).join('');
+    }
+
+    function saveBankSettings() {
+      saveBank({
+        holder: (document.getElementById('admin-iban-holder').value || '').trim(),
+        whatsapp: (document.getElementById('admin-whatsapp-number').value || '').trim(),
+        tbc: (document.getElementById('admin-iban-tbc').value || '').trim(),
+        bog: (document.getElementById('admin-iban-bog').value || '').trim()
+      });
+      showToast('საბანკო რეკვიზიტები შენახულია!');
+    }
+
+    function saveKbCase() {
+      const editId = document.getElementById('kb-edit-id').value;
+      const os = document.getElementById('kb-new-os').value;
+      const brand = document.getElementById('kb-new-brand').value;
+      const priceVal = document.getElementById('kb-new-price').value;
+      const title = (document.getElementById('kb-new-title').value || '').trim();
+      const keywordsRaw = (document.getElementById('kb-new-keywords').value || '').trim();
+      const explanation = (document.getElementById('kb-new-explanation').value || '').trim();
+      const stepsRaw = (document.getElementById('kb-new-steps').value || '').trim();
+      const warning = (document.getElementById('kb-new-warning').value || '').trim();
+      const techNote = (document.getElementById('kb-new-technote').value || '').trim();
+
+      if (!title || !keywordsRaw || !explanation || !stepsRaw) {
+        showToast('შეავსეთ სათაური, საკვანძო სიტყვები, ახსნა და ნაბიჯები');
+        return;
+      }
+
+      const kb = getKb();
+      const newObj = {
+        id: editId || ('kb-custom-' + Date.now()),
+        os,
+        brand,
+        tier: priceVal === '50-70' ? 'usb_pc' : 'remote_mobile',
+        price: parseInt(priceVal, 10) || 20,
+        priceLabel: priceVal + '₾',
+        usageCount: 10,
+        keywords: keywordsRaw.split(',').map(k => k.trim()).filter(Boolean),
+        title,
+        explanation,
+        steps: stepsRaw.split('\n').map(s => s.trim()).filter(Boolean),
+        warning,
+        techNote
+      };
+
+      if (editId) {
+        const idx = kb.findIndex(k => k.id === editId);
+        if (idx !== -1) kb[idx] = Object.assign({}, kb[idx], newObj);
+      } else {
+        kb.unshift(newObj);
+      }
+
+      saveKb(kb);
+      resetKbForm();
+      renderAdminKbAndSettings();
+      renderQuickChips();
+      showToast('ქეისი შენახულია ცოდნის ბაზაში!');
+    }
+
+    function editKbCase(id) {
+      const kb = getKb();
+      const item = kb.find(k => k.id === id);
+      if (!item) return;
+      document.getElementById('kb-edit-id').value = item.id;
+      document.getElementById('kb-new-os').value = item.os || 'all';
+      document.getElementById('kb-new-brand').value = item.brand || 'ყველა';
+      document.getElementById('kb-new-price').value = String(item.price || '20');
+      document.getElementById('kb-new-title').value = item.title || '';
+      document.getElementById('kb-new-keywords').value = (item.keywords || []).join(', ');
+      document.getElementById('kb-new-explanation').value = item.explanation || '';
+      document.getElementById('kb-new-steps').value = (item.steps || []).join('\n');
+      document.getElementById('kb-new-warning').value = item.warning || '';
+      document.getElementById('kb-new-technote').value = item.techNote || '';
+      document.getElementById('kb-cancel-edit-btn').classList.remove('hidden');
+    }
+
+    function resetKbForm() {
+      document.getElementById('kb-edit-id').value = '';
+      document.getElementById('kb-new-title').value = '';
+      document.getElementById('kb-new-keywords').value = '';
+      document.getElementById('kb-new-explanation').value = '';
+      document.getElementById('kb-new-steps').value = '';
+      document.getElementById('kb-new-warning').value = '';
+      document.getElementById('kb-new-technote').value = '';
+      document.getElementById('kb-cancel-edit-btn').classList.add('hidden');
+    }
+
+    function deleteKbCase(id) {
+      const kb = getKb().filter(k => k.id !== id);
+      saveKb(kb);
+      renderAdminKbAndSettings();
+      renderQuickChips();
+      showToast('ქეისი წაიშალა');
+    }
+
+    function resetDefaultKb() {
+      saveKb(DEFAULT_KNOWLEDGE_BASE);
+      renderAdminKbAndSettings();
+      renderQuickChips();
+      showToast('საწყისი ცოდნის ბაზა აღდგენილია');
+    }
+
+    function deleteReviewItem(id) {
+      const reviews = getReviews().filter(r => r.id !== id);
+      saveReviews(reviews);
+      renderAdminKbAndSettings();
+      renderReviews();
+      showToast('შეფასება წაიშალა');
+    }
+
+    function runRegressionSelfTest() {
+      const requiredFunctions = [
+        setDeviceMode, setThisDeviceLang, openBrandDropdown, filterBrandDropdown, selectOtherBrand,
+        openLangDropdown, filterLangDropdown, selectOtherLang, syncDeviceContext, renderQuickChips,
+        quickAsk, clearProblemInput, handlePhotoUpload, removeUploadedPhoto, runDiagnosis,
+        openRemoteModal, closeRemoteModal, switchPrepTab, submitRemoteOrder,
+        openVipModal, closeVipModal, submitVipOrder,
+        renderClientTracker, dismissClientTracker, setTrackerStar, submitTrackerReview,
+        scrollToReviews, togglePublicReviewForm, setPublicStar, submitPublicReview, renderReviews,
+        handleSecretLogoTap, openAdminPinModal, verifyAdminPin, openAdminPanel, closeAdminPanel,
+        switchAdminTab, toggleBreakMode, updateBreakReturnTime, setOrderFilter,
+        updateOrderStatus, toggleOrderPaid, blacklistOrderPhone,
+        saveBankSettings, saveKbCase, editKbCase, deleteKbCase, resetDefaultKb
+      ];
+      const allFunctionsValid = requiredFunctions.every(fn => typeof fn === 'function');
+      const samsungMatch = matchLocalKnowledgeBase('რეკლამები მივარდება', { os: 'android', brand: 'Samsung', model: 'Samsung Galaxy A54', langLabel: 'ქართული' });
+      const iosMatch = matchLocalKnowledgeBase('კალენდრის სპამი', { os: 'ios', brand: 'iPhone', model: 'iPhone 13', langLabel: 'English' });
+      const fontMatch = matchLocalKnowledgeBase('ფონტის გადიდება', { os: 'android', brand: 'Samsung', model: 'Samsung', langLabel: 'ქართული' });
+      const smsMatch = matchLocalKnowledgeBase('სმს შეტყობინებისას ვიბრაციაც ქონდეს', { os: 'android', brand: 'Samsung', model: 'Samsung', langLabel: 'ქართული' });
+
+      if (!allFunctionsValid || !samsungMatch || !iosMatch || fontMatch.id !== 'kb-font-display-size-1' || smsMatch.id !== 'kb-sound-vibration-1') {
+        console.warn('Fix Me Regression Check:', { allFunctionsValid, samsungMatch, iosMatch, fontMatch, smsMatch });
+      }
+    }
+
+    function initFixMeApp() {
+      detectCurrentDevice();
+      setDeviceMode('this');
+      updateHeaderStatus();
+      renderClientTracker();
+      renderReviews();
+      updateAdminBadges();
+      runRegressionSelfTest();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initFixMeApp);
+    } else {
+      initFixMeApp();
+    }
+
+    document.addEventListener('click', function(e) {
+      const brandInp = document.getElementById('other-brand-input');
+      const brandList = document.getElementById('brand-dropdown-list');
+      if (brandInp && brandList && !brandInp.contains(e.target) && !brandList.contains(e.target)) {
+        brandList.classList.add('hidden');
+      }
+      const langInp = document.getElementById('other-lang-input');
+      const langList = document.getElementById('lang-dropdown-list');
+      if (langInp && langList && !langInp.contains(e.target) && !langList.contains(e.target)) {
+        langList.classList.add('hidden');
+      }
+    });
+  </script>
+</body>
+</html>
