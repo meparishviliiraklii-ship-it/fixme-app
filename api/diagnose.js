@@ -71,7 +71,7 @@ module.exports = async (req, res) => {
     }
   };
 
-  let lastErr = 'unknown';
+  const errors = [];
   for (const model of MODELS) {
     try {
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
@@ -82,18 +82,18 @@ module.exports = async (req, res) => {
       if (!r.ok) {
         let msg = '';
         try { msg = (await r.json())?.error?.message || ''; } catch (e) {}
-        lastErr = `${model}: HTTP ${r.status} ${msg}`.slice(0, 300);
-        // მოდელის სახელის/ხელმისაწვდომობის პრობლემისას ვცდით შემდეგ მოდელს
-        if (r.status === 404 || r.status === 400 || r.status === 503) continue;
-        return res.status(502).json({ error: lastErr });
+        errors.push(`${model}: HTTP ${r.status} ${msg}`.slice(0, 110));
+        // ავტორიზაცია/ბილინგი: შემდეგი მოდელი ვერ უშველის
+        if (r.status === 401 || r.status === 402 || r.status === 403) break;
+        continue; // 400/404/429/5xx: ვცდით შემდეგ მოდელს
       }
       const data = await r.json();
       const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!raw) { lastErr = `${model}: empty response`; continue; }
+      if (!raw) { errors.push(`${model}: empty response`); continue; }
       return res.status(200).json(JSON.parse(raw));
     } catch (e) {
-      lastErr = `${model}: ${String(e.message || e)}`.slice(0, 300);
+      errors.push(`${model}: ${String(e.message || e)}`.slice(0, 110));
     }
   }
-  return res.status(502).json({ error: lastErr });
+  return res.status(502).json({ error: errors.join(' | ') || 'unknown' });
 };
