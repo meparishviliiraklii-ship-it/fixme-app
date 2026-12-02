@@ -3,7 +3,7 @@
 //   GEMINI_API_KEY  — აუცილებელია
 //   AI_MODEL        — არასავალდებულო (ნაგულისხმევი: gemini-3-flash-preview)
 
-const MODEL = process.env.AI_MODEL || 'gemini-3-flash-preview';
+const MODELS = [process.env.AI_MODEL, 'gemini-2.5-flash', 'gemini-flash-latest', 'gemini-3-flash-preview'].filter(Boolean);
 const MAX_PHOTO_CHARS = 5_500_000; // ~4MB base64
 const hits = new Map(); // მარტივი ლიმიტი IP-ზე (საუკეთესო ძალისხმევით)
 const LIMIT = 20, WINDOW_MS = 60 * 60 * 1000;
@@ -71,18 +71,29 @@ module.exports = async (req, res) => {
     }
   };
 
-  try {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
-      body: JSON.stringify(payload)
-    });
-    if (!r.ok) return res.status(502).json({ error: 'AI error ' + r.status });
-    const data = await r.json();
-    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!raw) return res.status(502).json({ error: 'Empty AI response' });
-    return res.status(200).json(JSON.parse(raw));
-  } catch (e) {
-    return res.status(502).json({ error: 'AI request failed' });
+  let lastErr = 'unknown';
+  for (const model of MODELS) {
+    try {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
+        body: JSON.stringify(payload)
+      });
+      if (!r.ok) {
+        let msg = '';
+        try { msg = (await r.json())?.error?.message || ''; } catch (e) {}
+        lastErr = `${model}: HTTP ${r.status} ${msg}`.slice(0, 300);
+        // მოდელის სახელის/ხელმისაწვდომობის პრობლემისას ვცდით შემდეგ მოდელს
+        if (r.status === 404 || r.status === 400 || r.status === 503) continue;
+        return res.status(502).json({ error: lastErr });
+      }
+      const data = await r.json();
+      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!raw) { lastErr = `${model}: empty response`; continue; }
+      return res.status(200).json(JSON.parse(raw));
+    } catch (e) {
+      lastErr = `${model}: ${String(e.message || e)}`.slice(0, 300);
+    }
   }
+  return res.status(502).json({ error: lastErr });
 };
