@@ -1846,6 +1846,21 @@
       });
     }
 
+    function notifyOwner(order) {
+      try {
+        fetch('/api/order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id: order.id, isVip: !!order.isVip, phone: order.phone, anydesk: order.anydesk,
+            note: order.note, device: order.device, caseTitle: order.caseTitle,
+            techNote: order.techNote, priceLabel: order.priceLabel
+          }),
+          keepalive: true
+        }).catch(function () {});
+      } catch (e) {}
+    }
+
     function submitRemoteOrder(openWhatsapp) {
       const phone = (document.getElementById('remote-phone-input').value || '').trim();
       const anydesk = (document.getElementById('remote-anydesk-input').value || '').trim();
@@ -1890,6 +1905,7 @@
       const orders = getOrders();
       orders.unshift(newOrder);
       saveOrders(orders);
+      notifyOwner(newOrder);
       saveToStorage(STORAGE_KEYS.ACTIVE_ORDER_ID, orderId);
 
       closeRemoteModal();
@@ -1953,6 +1969,7 @@
       const orders = getOrders();
       orders.unshift(vipOrder);
       saveOrders(orders);
+      notifyOwner(vipOrder);
       saveToStorage(STORAGE_KEYS.ACTIVE_ORDER_ID, orderId);
 
       closeVipModal();
