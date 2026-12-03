@@ -1692,7 +1692,8 @@
         document.getElementById('res-explanation').insertAdjacentElement('afterend', aiNote);
       }
       if (res.aiFailed) {
-        aiNote.textContent = 'ℹ️ AI დროებით მიუწვდომელია, ნაჩვენებია ზოგადი რჩევა. მიზეზი: ' + res.aiFailed;
+        try { console.warn('AI fallback reason:', res.aiFailed); } catch (e) {}
+        aiNote.textContent = 'ℹ️ ეს ზოგადი რჩევაა. ზუსტი დიაგნოზისთვის სცადეთ ხელახლა რამდენიმე წუთში, ან დაგვიკავშირდით — სპეციალისტი პრობლემას დისტანციურად მოგიგვარებთ.';
         aiNote.className = 'text-[11px] font-semibold rounded-lg px-2.5 py-1.5 mt-1.5 bg-amber-50 text-amber-800 border border-amber-200';
         aiNote.style.display = '';
       } else {
