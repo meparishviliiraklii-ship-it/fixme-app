@@ -42,6 +42,23 @@ function rateLimited(ip) {
   return arr.length > LIMIT;
 }
 
+// ===== Supabase ჩაწერა (არასავალდებულო: თუ ცვლადები არ არის, უბრალოდ გამოტოვებს) =====
+async function dbInsert(table, row) {
+  const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_KEY;
+  if (!url || !key) return;
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 3000);
+  try {
+    await fetch(`${url.replace(/\/+$/, '')}/rest/v1/${table}`, {
+      method: 'POST',
+      headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify(row),
+      signal: ctl.signal
+    });
+  } catch (e) { /* ბაზის შეცდომა არ უნდა აფერხებდეს კლიენტს */ }
+  finally { clearTimeout(t); }
+}
+
 const clean = (v, n) => String(v == null ? '' : v).replace(/[\r\n]+/g, ' ').slice(0, n);
 
 module.exports = async (req, res) => {
@@ -120,10 +137,13 @@ module.exports = async (req, res) => {
       const data = await r.json();
       const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
       if (!raw) { errors.push(`${model}: empty response`); continue; }
-      return res.status(200).json(JSON.parse(raw));
+      const parsed = JSON.parse(raw);
+      await dbInsert('queries', { query_text: queryText, brand, model, os, lang: langLabel, ai_ok: true, title: clean(parsed.title, 200), price_label: clean(parsed.priceLabel, 20) });
+      return res.status(200).json(parsed);
     } catch (e) {
       errors.push(`${model}: ${String(e.message || e)}`.slice(0, 110));
     }
   }
+  await dbInsert('queries', { query_text: queryText, brand, model, os, lang: langLabel, ai_ok: false, error: errors.join(' | ').slice(0, 500) });
   return res.status(502).json({ error: errors.join(' | ') || 'unknown' });
 };
