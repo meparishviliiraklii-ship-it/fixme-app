@@ -1273,10 +1273,10 @@
     ];
 
     const DEFAULT_BANK = {
-      holder: '',
-      whatsapp: '995555000000',
-      tbc: '',
-      bog: ''
+      holder: 'ი/მ ირაკლი მეფარიშვილი',
+      whatsapp: '995551706711',
+      tbc: 'GE45TB7338245061100041',
+      bog: 'GE07BG0000000613718520'
     };
 
     const DEFAULT_STATUS = {
@@ -1921,7 +1921,7 @@
 
       if (openWhatsapp) {
         const bank = getBank();
-        const waNum = (bank.whatsapp || '995555000000').replace(/\D/g, '');
+        const waNum = (bank.whatsapp || '995551706711').replace(/\D/g, '');
         const msg = encodeURIComponent(
           `გამარჯობა Fix Me! განაცხადი: ${orderId}\n` +
           `📱 მოწყობილობა: ${newOrder.device}\n` +
@@ -1984,7 +1984,7 @@
       showToast('VIP მოთხოვნა გაგზავნილია! კოდი: ' + orderId);
 
       const bank = getBank();
-      const waNum = (bank.whatsapp || '995555000000').replace(/\D/g, '');
+      const waNum = (bank.whatsapp || '995551706711').replace(/\D/g, '');
       const msg = encodeURIComponent(
         `👑 გამარჯობა Fix Me! მსურს პერსონალური VIP სტატუსის გააქტიურება (100₾ / წელი)\n` +
         `კოდი: ${orderId}\n` +
