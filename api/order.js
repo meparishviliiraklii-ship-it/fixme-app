@@ -57,7 +57,8 @@ module.exports = async (req, res) => {
   try {
     const dbJob = dbInsert('orders', {
       order_code: clean(b.id, 20), is_vip: !!b.isVip, phone: clean(b.phone, 30), device: clean(b.device, 120),
-      case_title: clean(b.caseTitle, 200), price_label: clean(b.priceLabel, 20), anydesk: clean(b.anydesk, 60), note: clean(b.note, 400)
+      case_title: clean(b.caseTitle, 200), price_label: clean(b.priceLabel, 20), anydesk: clean(b.anydesk, 60), note: clean(b.note, 400),
+      tech_note: clean(b.techNote, 300), price: Math.max(0, Math.min(10000, parseInt(b.price, 10) || 0))
     });
     const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: 'POST',
