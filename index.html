@@ -530,10 +530,10 @@
       </div>
       <div>
         <h3 class="text-base font-extrabold text-slate-900">სპეციალისტის პანელი</h3>
-        <p class="text-xs text-slate-500 mt-0.5">შეიყვანეთ წვდომის PIN კოდი</p>
+        <p class="text-xs text-slate-500 mt-0.5">შეიყვანეთ პაროლი</p>
       </div>
-      <input type="password" id="admin-pin-input" maxlength="6" inputmode="numeric" onkeyup="if(event.key==='Enter') verifyAdminPin()" placeholder="••••" class="w-full text-center text-xl tracking-[0.4em] font-extrabold rounded-2xl border border-slate-300 py-2.5 focus:outline-none focus:border-blue-600" />
-      <p id="admin-pin-error" class="hidden text-xs font-bold text-rose-600">არასწორი PIN კოდი</p>
+      <input type="password" id="admin-pin-input" maxlength="64" autocomplete="current-password" onkeyup="if(event.key==='Enter') verifyAdminPin()" placeholder="პაროლი" class="w-full text-center text-base font-bold rounded-2xl border border-slate-300 py-2.5 focus:outline-none focus:border-blue-600" />
+      <p id="admin-pin-error" class="hidden text-xs font-bold text-rose-600">არასწორი პაროლი</p>
       <div class="grid grid-cols-2 gap-2">
         <button type="button" onclick="closeAdminPinModal()" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">გაუქმება</button>
         <button type="button" onclick="verifyAdminPin()" class="py-2.5 rounded-xl bg-blue-600 text-white text-xs font-extrabold">შესვლა</button>
@@ -759,7 +759,6 @@
       ACTIVE_ORDER_ID: 'fixme_active_order_id_v4'
     };
 
-    const ADMIN_PIN = '0808';
 
     const BRAND_OPTIONS = [
       { name: 'Samsung', os: 'android' },
@@ -1855,7 +1854,7 @@
           body: JSON.stringify({
             id: order.id, isVip: !!order.isVip, phone: order.phone, anydesk: order.anydesk,
             note: order.note, device: order.device, caseTitle: order.caseTitle,
-            techNote: order.techNote, priceLabel: order.priceLabel
+            techNote: order.techNote, priceLabel: order.priceLabel, price: order.price
           }),
           keepalive: true
         }).catch(function () {});
@@ -2209,14 +2208,75 @@
       document.getElementById('admin-pin-modal').classList.add('hidden');
     }
 
-    function verifyAdminPin() {
-      const val = (document.getElementById('admin-pin-input').value || '').trim();
-      if (val === ADMIN_PIN) {
-        closeAdminPinModal();
-        openAdminPanel();
-      } else {
-        document.getElementById('admin-pin-error').classList.remove('hidden');
+    let adminKey = '';
+
+    function adminApi(payload) {
+      return fetch('/api/admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.assign({ password: adminKey }, payload))
+      });
+    }
+
+    function mergeServerOrders(rows) {
+      const local = getOrders();
+      const byId = {};
+      local.forEach(o => { byId[o.id] = o; });
+      rows.forEach(r => {
+        const status = (!r.status || r.status === 'new') ? 'queued' : r.status;
+        const cur = byId[r.order_code];
+        if (cur) {
+          cur.status = status;
+          cur.paid = !!r.paid;
+        } else {
+          byId[r.order_code] = {
+            id: r.order_code,
+            createdAt: new Date(r.created_at).toLocaleString('ka-GE', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }),
+            phone: r.phone || '', anydesk: r.anydesk || '', note: r.note || '', device: r.device || '',
+            caseTitle: r.case_title || '', techNote: r.tech_note || '',
+            price: r.price || parseInt(r.price_label, 10) || 0, priceLabel: r.price_label || '',
+            status: status, paid: !!r.paid, isVip: !!r.is_vip
+          };
+        }
+      });
+      const rank = {};
+      rows.forEach((r, i) => { rank[r.order_code] = i; });
+      const merged = Object.values(byId).sort((a, b) =>
+        (rank[a.id] === undefined ? 9999 : rank[a.id]) - (rank[b.id] === undefined ? 9999 : rank[b.id]));
+      saveOrders(merged);
+    }
+
+    function adminSync(orderId, patch) {
+      if (!adminKey) return;
+      adminApi(Object.assign({ action: 'update', id: orderId }, patch)).then(r => {
+        if (!r.ok) showToast('⚠️ სერვერზე შენახვა ვერ მოხერხდა');
+      }).catch(() => showToast('⚠️ სერვერზე შენახვა ვერ მოხერხდა'));
+    }
+
+    async function verifyAdminPin() {
+      const val = (document.getElementById('admin-pin-input').value || '');
+      const err = document.getElementById('admin-pin-error');
+      if (!val) return;
+      adminKey = val;
+      err.classList.add('hidden');
+      try {
+        const r = await adminApi({ action: 'list' });
+        if (r.status === 200) {
+          const data = await r.json();
+          mergeServerOrders(data.orders || []);
+          closeAdminPinModal();
+          openAdminPanel();
+          return;
+        }
+        adminKey = '';
+        err.textContent = r.status === 401 ? 'არასწორი პაროლი'
+          : r.status === 429 ? 'ძალიან ბევრი მცდელობა, სცადეთ მოგვიანებით'
+          : 'სერვერი ვერ პასუხობს, სცადეთ თავიდან';
+      } catch (e) {
+        adminKey = '';
+        err.textContent = 'კავშირის შეცდომა';
       }
+      err.classList.remove('hidden');
     }
 
     function openAdminPanel() {
@@ -2388,6 +2448,7 @@
 
       orders[idx].status = newStatus;
       saveOrders(orders);
+      adminSync(orderId, { status: newStatus });
       renderAdminOrders();
       updateAdminBadges();
       updateHeaderStatus();
@@ -2420,6 +2481,7 @@
       if (idx === -1) return;
       orders[idx].paid = !orders[idx].paid;
       saveOrders(orders);
+      adminSync(orderId, { paid: orders[idx].paid });
       renderAdminOrders();
     }
 
