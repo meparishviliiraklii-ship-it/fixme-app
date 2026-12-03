@@ -233,6 +233,7 @@
         </div>
         <button type="button" onclick="removeUploadedPhoto()" class="text-rose-600 font-bold px-2 py-1">წაშლა</button>
       </div>
+      <p class="text-[10px] text-slate-400 leading-snug">🔒 ტექსტი და ფოტო ანალიზისთვის იგზავნება AI სერვისში (Google Gemini). ფოტო ჩვენთან არ ინახება. კითხვის ტექსტს ვინახავთ სერვისის გასაუმჯობესებლად, პირადი მონაცემების (პაროლები, ბარათის ნომრები) მითითება არ გჭირდებათ.</p>
 
       <!-- ყველაზე ხშირი პრობლემები -->
       <div id="quick-chips-wrapper" class="pt-1">
@@ -306,8 +307,8 @@
           <span>📲 სპეციალისტის დისტანციური ჩართვა (20₾)</span>
         </button>
 
-        <button type="button" onclick="openVipModal()" class="w-full py-2.5 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-amber-300 font-extrabold text-xs transition flex items-center justify-center gap-1.5">
-          <span>👑 პერსონალური VIP სტატუსი (100₾ / თვე)</span>
+        <button type="button" style="display:none" aria-hidden="true" tabindex="-1" onclick="openVipModal()" class="w-full py-2.5 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-amber-300 font-extrabold text-xs transition flex items-center justify-center gap-1.5">
+          <span>👑 პერსონალური VIP სტატუსი (100₾ / წელი)</span>
         </button>
       </div>
     </section>
@@ -325,11 +326,11 @@
           </p>
         </div>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+      <div class="grid grid-cols-1 gap-2">
         <button type="button" onclick="openRemoteModal(true)" class="py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold transition text-center">
           📲 დისტანციური ჩართვა (20₾-დან)
         </button>
-        <button type="button" onclick="openVipModal()" class="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 text-amber-300 border border-amber-400/30 text-xs font-extrabold transition text-center">
+        <button type="button" style="display:none" aria-hidden="true" tabindex="-1" onclick="openVipModal()" class="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 text-amber-300 border border-amber-400/30 text-xs font-extrabold transition text-center">
           👑 VIP სტატუსი (100₾)
         </button>
       </div>
@@ -467,6 +468,8 @@
         <p>• <b>7-დღიანი გარანტია:</b> თუ იგივე პროგრამული პრობლემა განმეორდა 7 დღეში — ვასწორებთ უფასოდ; თუ პრობლემა ვერ მოგვარდა — თანხა 100%-ით გიბრუნდებათ.</p>
       </div>
 
+      <p class="text-[10px] text-slate-500 leading-snug">🔒 განაცხადის გაგზავნით ეთანხმებით, რომ თქვენი ნომერი და აღწერა შეინახება მხოლოდ დაკავშირებისა და მომსახურების მიზნით. წასაშლელად მოგვწერეთ და წავშლით.</p>
+
       <div class="space-y-2 pt-1">
         <button type="button" onclick="submitRemoteOrder(true)" class="w-full py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2">
           <span>💬 დაფიქსირება და WhatsApp-ში გაგზავნა</span>
@@ -484,14 +487,14 @@
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
           <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-100 text-amber-900">პრიორიტეტული პაკეტი</span>
-          <h3 class="text-base font-extrabold text-slate-900 mt-0.5">👑 პერსონალური VIP სტატუსი (100₾ / თვე)</h3>
+          <h3 class="text-base font-extrabold text-slate-900 mt-0.5">👑 პერსონალური VIP სტატუსი (100₾ / წელი)</h3>
         </div>
         <button type="button" onclick="closeVipModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">✕</button>
       </div>
 
       <div class="rounded-2xl bg-slate-900 text-white p-4 space-y-2 text-xs leading-relaxed">
-        <p class="text-amber-300 font-extrabold text-sm">რა შედის 100₾-იან VIP პაკეტში (30 დღე):</p>
-        <p>✅ <b>ულიმიტო დისტანციური დახმარება</b> მთელი თვის განმავლობაში (თქვენი და ოჯახის წევრების ტელეფონებზე).</p>
+        <p class="text-amber-300 font-extrabold text-sm">რა შედის 100₾-იან VIP პაკეტში (1 წელი):</p>
+        <p>✅ <b>ულიმიტო დისტანციური დახმარება</b> მთელი წლის განმავლობაში (თქვენი და ოჯახის წევრების ტელეფონებზე).</p>
         <p>✅ <b>უპირატესი ჩართვა რიგის გარეშე</b> — თქვენი მოთხოვნა პირველი მუშავდება.</p>
         <p>✅ <b>ანგარიშების უსაფრთხოება და მონაცემთა სარეზერვო კონტროლი</b> (iCloud / Google / WhatsApp).</p>
       </div>
@@ -515,6 +518,8 @@
       <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200 p-3 text-[11px] text-emerald-950 leading-relaxed">
         <b>🛡️ გარანტია:</b> სპეციალისტის დახმარებას იღებთ პირდაპირ. მოქმედებს 7-დღიანი თანხის 100%-იანი დაბრუნების გარანტია, ხოლო AnyDesk-ით ჩართვა ხდება მხოლოდ თქვენი თანხმობით.
       </div>
+
+      <p class="text-[10px] text-slate-500 leading-snug">🔒 განაცხადის გაგზავნით ეთანხმებით, რომ თქვენი ნომერი შეინახება მხოლოდ დაკავშირებისა და მომსახურების მიზნით. წასაშლელად მოგვწერეთ და წავშლით.</p>
 
       <button type="button" onclick="submitVipOrder()" class="w-full py-3 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-amber-300 font-extrabold text-xs sm:text-sm shadow-md transition">
         👑 VIP სტატუსის გააქტიურება (100₾)
@@ -1957,7 +1962,7 @@
         anydesk: 'VIP პრიორიტეტი',
         note: `კლიენტი: ${name}`,
         device: `${ctx.model} (${ctx.langLabel})`,
-        caseTitle: `👑 პერსონალური VIP სტატუსი (30 დღე) — ${name}`,
+        caseTitle: `👑 პერსონალური VIP სტატუსი (1 წელი) — ${name}`,
         techNote: 'პრიორიტეტული VIP კლიენტი — მომსახურება რიგის გარეშე.',
         price: 100,
         priceLabel: '100₾',
@@ -1981,7 +1986,7 @@
       const bank = getBank();
       const waNum = (bank.whatsapp || '995555000000').replace(/\D/g, '');
       const msg = encodeURIComponent(
-        `👑 გამარჯობა Fix Me! მსურს პერსონალური VIP სტატუსის გააქტიურება (100₾ / თვე)\n` +
+        `👑 გამარჯობა Fix Me! მსურს პერსონალური VIP სტატუსის გააქტიურება (100₾ / წელი)\n` +
         `კოდი: ${orderId}\n` +
         `👤 სახელი: ${name}\n` +
         `📞 ნომერი: ${phone}`
