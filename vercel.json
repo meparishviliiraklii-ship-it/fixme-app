@@ -1,9 +1,22 @@
 {
   "functions": {
     "api/diagnose.js": { "maxDuration": 30 },
-    "api/digest.js": { "maxDuration": 20 }
+    "api/digest.js": { "maxDuration": 20 },
+    "api/order.js": { "maxDuration": 15 },
+    "api/admin.js": { "maxDuration": 15 },
+    "api/public.js": { "maxDuration": 15 }
   },
   "crons": [
     { "path": "/api/digest", "schedule": "0 5 * * *" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "X-Frame-Options", "value": "DENY" }
+      ]
+    }
   ]
 }

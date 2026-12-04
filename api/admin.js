@@ -1,40 +1,51 @@
-// სპეციალისტის პანელის სერვერული ავტორიზაცია. გარემოს ცვლადები (Vercel):
-//   ADMIN_PASSWORD       — შენი პაროლი (გრძელი, უნიკალური)
-//   SUPABASE_URL, SUPABASE_SERVICE_KEY — უკვე დამატებულია
-const crypto = require('crypto');
+// სპეციალისტის პანელის სერვერული ნაწილი. გარემოს ცვლადები (Vercel):
+//   ADMIN_PASSWORD                     — შენი პაროლი (გრძელი, უნიკალური)
+//   SUPABASE_URL, SUPABASE_SERVICE_KEY — ბაზა
+const {
+  parseBody, clientIp, rateLimiter, sameSecret, clean, phoneKey, ORDER_CODE_RE,
+  sb, sbJson, setSetting
+} = require('./_lib');
 
-const fails = new Map();
-const MAX_FAILS = 8, WINDOW_MS = 15 * 60 * 1000;
-const blocked = ip => {
-  const now = Date.now();
-  return (fails.get(ip) || []).filter(t => now - t < WINDOW_MS).length >= MAX_FAILS;
-};
-const addFail = ip => {
-  const now = Date.now();
-  const arr = (fails.get(ip) || []).filter(t => now - t < WINDOW_MS);
-  arr.push(now);
-  fails.set(ip, arr);
-};
-const sameSecret = (a, b) => {
-  const ha = crypto.createHash('sha256').update(String(a)).digest();
-  const hb = crypto.createHash('sha256').update(String(b)).digest();
-  return crypto.timingSafeEqual(ha, hb);
-};
+const fails = rateLimiter(8, 15 * 60 * 1000);
+const STATUSES = ['new', 'queued', 'in_progress', 'completed'];
+const MAX_KB_BYTES = 300 * 1024;
 
-async function sb(path, opts) {
-  const url = process.env.SUPABASE_URL.replace(/\/+$/, ''), key = process.env.SUPABASE_SERVICE_KEY;
-  const ctl = new AbortController();
-  const t = setTimeout(() => ctl.abort(), 8000);
-  try {
-    return await fetch(`${url}/rest/v1/${path}`, {
-      ...opts,
-      headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', ...(opts && opts.headers) },
-      signal: ctl.signal
-    });
-  } finally { clearTimeout(t); }
+const ok = (res, extra) => res.status(200).json(Object.assign({ ok: true }, extra || {}));
+async function must(r) {
+  if (!r.ok) throw new Error('db ' + r.status);
+  return r;
 }
 
-const STATUSES = ['new', 'queued', 'in_progress', 'completed'];
+// ცოდნის ბაზის ერთი ქეისის გასუფთავება (მხოლოდ ცნობილი ველები)
+function cleanKbItem(it) {
+  if (!it || typeof it !== 'object') return null;
+  const str = (v, n) => clean(v, n);
+  const arr = (v, n, m) => Array.isArray(v) ? v.slice(0, n).map(x => clean(x, m)).filter(Boolean) : undefined;
+  const out = {
+    id: str(it.id, 60) || ('kb-' + Date.now()),
+    os: ['all', 'android', 'ios'].includes(it.os) ? it.os : 'all',
+    brand: str(it.brand, 40) || 'ყველა',
+    tier: it.tier === 'usb_pc' ? 'usb_pc' : 'remote_mobile',
+    price: Math.max(0, Math.min(1000, parseInt(it.price, 10) || 20)),
+    priceLabel: str(it.priceLabel, 20) || '20₾',
+    usageCount: Math.max(0, parseInt(it.usageCount, 10) || 0),
+    isTransferTool: !!it.isTransferTool,
+    keywords: arr(it.keywords, 40, 80) || [],
+    title: str(it.title, 200),
+    explanation: str(it.explanation, 1500),
+    steps: arr(it.steps, 20, 600) || [],
+    warning: str(it.warning, 500),
+    techNote: str(it.techNote, 500)
+  };
+  // ბრენდის მიხედვით ვარიანტები (title_samsung, steps_iphone ...)
+  ['samsung', 'xiaomi', 'honor', 'iphone'].forEach(k => {
+    if (it['title_' + k]) out['title_' + k] = str(it['title_' + k], 200);
+    if (it['explanation_' + k]) out['explanation_' + k] = str(it['explanation_' + k], 1500);
+    const s = arr(it['steps_' + k], 20, 600);
+    if (s && s.length) out['steps_' + k] = s;
+  });
+  return out.title ? out : null;
+}
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -43,38 +54,105 @@ module.exports = async (req, res) => {
   if (!pass || !process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_KEY) {
     return res.status(500).json({ error: 'not configured' });
   }
-  const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
-  if (blocked(ip)) return res.status(429).json({ error: 'too many attempts' });
+  const ip = clientIp(req);
+  if (fails.blocked(ip)) return res.status(429).json({ error: 'too many attempts' });
 
-  const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+  const b = parseBody(req);
+  if (!b) return res.status(400).json({ error: 'Bad JSON' });
   if (!sameSecret(b.password || '', pass)) {
-    addFail(ip);
+    fails.hit(ip);
     return res.status(401).json({ error: 'wrong password' });
   }
 
   try {
-    if (b.action === 'list') {
-      const r = await sb('orders?select=*&order=created_at.desc&limit=300', { method: 'GET' });
-      if (!r.ok) return res.status(502).json({ error: 'db ' + r.status });
-      return res.status(200).json({ orders: await r.json() });
-    }
-    if (b.action === 'update') {
-      const code = String(b.id || '').slice(0, 20);
-      if (!/^[A-Za-z0-9-]+$/.test(code)) return res.status(400).json({ error: 'bad id' });
-      const patch = {};
-      if (b.status !== undefined) {
-        if (!STATUSES.includes(b.status)) return res.status(400).json({ error: 'bad status' });
-        patch.status = b.status;
+    switch (b.action) {
+      case 'list': {
+        const [orders, queries, reviews, blacklist] = await Promise.all([
+          sbJson('orders?select=*&order=created_at.desc&limit=300'),
+          sbJson('queries?select=created_at,query_text,brand,model,lang,title,price_label,ai_ok,error&order=created_at.desc&limit=40').catch(() => []),
+          sbJson('reviews?select=*&order=created_at.desc&limit=200').catch(() => []),
+          sbJson('blacklist?select=phone&limit=1000').catch(() => [])
+        ]);
+        return ok(res, { orders, queries, reviews, blacklist: blacklist.map(x => x.phone) });
       }
-      if (b.paid !== undefined) patch.paid = !!b.paid;
-      if (!Object.keys(patch).length) return res.status(400).json({ error: 'nothing to update' });
-      const r = await sb(`orders?order_code=eq.${encodeURIComponent(code)}`, {
-        method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(patch)
-      });
-      if (!r.ok) return res.status(502).json({ error: 'db ' + r.status });
-      return res.status(200).json({ ok: true });
+
+      case 'update': {
+        const code = String(b.id || '').slice(0, 20);
+        if (!ORDER_CODE_RE.test(code) && !/^[A-Za-z0-9-]{1,20}$/.test(code)) return res.status(400).json({ error: 'bad id' });
+        const patch = {};
+        if (b.status !== undefined) {
+          if (!STATUSES.includes(b.status)) return res.status(400).json({ error: 'bad status' });
+          patch.status = b.status;
+        }
+        if (b.paid !== undefined) patch.paid = !!b.paid;
+        if (!Object.keys(patch).length) return res.status(400).json({ error: 'nothing to update' });
+        await must(await sb(`orders?order_code=eq.${encodeURIComponent(code)}`, {
+          method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(patch)
+        }));
+        return ok(res);
+      }
+
+      case 'setStatus': {
+        const returnTime = /^\d{1,2}:\d{2}$/.test(String(b.returnTime || '')) ? b.returnTime : '10:00';
+        await setSetting('status', { isBreak: !!b.isBreak, returnTime });
+        return ok(res);
+      }
+
+      case 'setBank': {
+        const bank = {
+          holder: clean(b.holder, 80),
+          whatsapp: clean(b.whatsapp, 20).replace(/\D/g, ''),
+          tbc: clean(b.tbc, 34).replace(/\s/g, '').toUpperCase(),
+          bog: clean(b.bog, 34).replace(/\s/g, '').toUpperCase()
+        };
+        if ((bank.tbc && !/^GE\d{2}[A-Z0-9]{18}$/.test(bank.tbc)) || (bank.bog && !/^GE\d{2}[A-Z0-9]{18}$/.test(bank.bog))) {
+          return res.status(400).json({ error: 'bad iban' });
+        }
+        await setSetting('bank', bank);
+        return ok(res, { bank });
+      }
+
+      case 'setKb': {
+        if (b.kb === null) { // საწყისზე დაბრუნება
+          await must(await sb('settings?key=eq.kb', { method: 'DELETE', headers: { Prefer: 'return=minimal' } }));
+          return ok(res);
+        }
+        if (!Array.isArray(b.kb) || b.kb.length > 300) return res.status(400).json({ error: 'bad kb' });
+        const kb = b.kb.map(cleanKbItem).filter(Boolean);
+        if (Buffer.byteLength(JSON.stringify(kb)) > MAX_KB_BYTES) return res.status(400).json({ error: 'kb too large' });
+        await setSetting('kb', kb);
+        return ok(res);
+      }
+
+      case 'blacklistAdd': {
+        const phone = phoneKey(b.phone);
+        if (phone.length < 9) return res.status(400).json({ error: 'bad phone' });
+        await must(await sb('blacklist?on_conflict=phone', {
+          method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify({ phone })
+        }));
+        return ok(res);
+      }
+
+      case 'blacklistRemove': {
+        const phone = phoneKey(b.phone);
+        await must(await sb(`blacklist?phone=eq.${phone}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }));
+        return ok(res);
+      }
+
+      case 'reviewApprove':
+      case 'reviewDelete': {
+        const id = parseInt(b.id, 10);
+        if (!Number.isFinite(id)) return res.status(400).json({ error: 'bad id' });
+        const opts = b.action === 'reviewDelete'
+          ? { method: 'DELETE', headers: { Prefer: 'return=minimal' } }
+          : { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ approved: true }) };
+        await must(await sb(`reviews?id=eq.${id}`, opts));
+        return ok(res);
+      }
+
+      default:
+        return res.status(400).json({ error: 'bad action' });
     }
-    return res.status(400).json({ error: 'bad action' });
   } catch (e) {
     return res.status(502).json({ error: 'request failed' });
   }
