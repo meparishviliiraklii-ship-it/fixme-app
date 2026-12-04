@@ -2340,7 +2340,8 @@
       }
       if (status === 502 && info.error === 'db') {
         const st = info.dbStatus;
-        if (st === 401 || st === 403) return 'ბაზამ გასაღები არ მიიღო (' + st + '): შეამოწმე SUPABASE_SERVICE_KEY — უნდა იყოს service_role, არა anon.';
+        if (st === 401) return 'ბაზამ გასაღები არ მიიღო (401): შეამოწმე SUPABASE_SERVICE_KEY — უნდა იყოს service_role, არა anon.';
+        if (st === 403) return 'ბაზამ წვდომა არ მისცა (403): Supabase → SQL Editor-ში ხელახლა გაუშვი supabase/schema.sql (grant ნაწილი) და შეამოწმე, რომ SUPABASE_SERVICE_KEY არის service_role.';
         if (st === 404 || /does not exist|relation/i.test(info.detail || '')) return 'ბაზაში ცხრილი orders ვერ მოიძებნა: Supabase → SQL Editor-ში გაუშვი supabase/schema.sql.';
         return 'ბაზის შეცდომა (' + st + '): ' + (info.detail || 'შეამოწმე SUPABASE_URL და schema.sql');
       }

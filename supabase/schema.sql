@@ -97,3 +97,9 @@ grant select, insert, update, delete
   on table orders, queries, settings, reviews, blacklist, advice_feedback
   to service_role;
 grant usage, select on all sequences in schema public to service_role;
+
+-- ===== საჯარო წვდომის დახურვა =====
+-- საიტი ბაზას პირდაპირ არ მიმართავს, მხოლოდ სერვერი (service_role). ამიტომ
+-- საჯარო anon/authenticated როლებს ცხრილებზე წვდომა არ სჭირდებათ.
+revoke all on table orders, queries, settings, reviews, blacklist, advice_feedback
+  from anon, authenticated;
