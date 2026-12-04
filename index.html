@@ -388,6 +388,9 @@
       <button type="button" id="btn-diagnose" onclick="runDiagnosis()" class="w-full py-4 px-4 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white text-base font-extrabold shadow-lg shadow-blue-600/25 transition flex items-center justify-center gap-2">
         <span>🔍 პრობლემის შემოწმება</span>
       </button>
+      <p class="text-center text-xs text-slate-500 mt-2.5">
+        <button type="button" id="specialist-link" onclick="openRemoteModal(true)" class="font-bold text-blue-700 underline underline-offset-4">📞 დაუკავშირდი სპეციალისტს</button> — ფასიანი მომსახურება
+      </p>
 
       <!-- ატვირთული ფოტოს პრევიუ -->
       <div id="photo-preview-box" class="hidden flex items-center justify-between bg-blue-50 border border-blue-200 rounded-xl px-3 py-2 text-xs">
@@ -422,9 +425,6 @@
           <span class="text-xs font-extrabold text-blue-700 uppercase tracking-wide">AI დიაგნოზი</span>
           <span id="res-brand-tag" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700"></span>
         </div>
-        <button type="button" id="res-remote-top-btn" onclick="openRemoteModal()" class="text-xs font-extrabold px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">
-          📲 Remote (20₾)
-        </button>
       </div>
 
       <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-1.5">
@@ -504,14 +504,6 @@
       </div>
     </section>
 
-    <!-- მუდმივი სწრაფი ბარათი -->
-    <section id="quick-service-banner" class="card-elevated p-4 flex items-center justify-between gap-3">
-      <div>
-        <p class="text-sm font-extrabold text-slate-900">ვერ აგვარებთ თავად?</p>
-        <p class="text-xs text-slate-500 mt-0.5">სპეციალისტი დისტანციურად ჩაგერთვებათ</p>
-      </div>
-      <button type="button" onclick="openRemoteModal(true)" class="shrink-0 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold transition">📲 20₾-დან</button>
-    </section>
 
     <!-- SEO: რას ვაგვარებთ (Google ამ ტექსტს კითხულობს) -->
     <section id="services-section" class="card-elevated p-4 space-y-3" aria-labelledby="services-heading">
@@ -2033,7 +2025,6 @@
       const sec = document.getElementById('diagnosis-result-section');
       if (!sec) return;
       sec.classList.remove('hidden');
-      document.getElementById('quick-service-banner').classList.add('hidden');
 
       document.getElementById('res-brand-tag').textContent = `${ctx.model} • ${ctx.langLabel}`;
       document.getElementById('res-title').textContent = res.title;
@@ -2057,7 +2048,6 @@
       resetAdviceFeedback();
 
       const priceText = res.priceLabel || '20₾';
-      document.getElementById('res-remote-top-btn').textContent = `📲 Remote (${priceText})`;
       document.getElementById('res-remote-main-btn').innerHTML = `<span>📲 სპეციალისტის დისტანციური ჩართვა (${escHtml(priceText)})</span>`;
 
       const transferBox = document.getElementById('transfer-helper-box');
