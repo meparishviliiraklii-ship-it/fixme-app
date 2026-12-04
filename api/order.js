@@ -1,74 +1,69 @@
-// შეკვეთის გაგზავნა Telegram-ში. გარემოს ცვლადები (Vercel):
-//   TELEGRAM_BOT_TOKEN — ბოტის token (BotFather)
-//   TELEGRAM_CHAT_ID   — შენი chat ID (@userinfobot)
-const hits = new Map();
-const LIMIT = 8, WINDOW_MS = 60 * 60 * 1000;
+// შეკვეთის მიღება: ინახება Supabase-ში და იგზავნება Telegram-ში.
+// გარემოს ცვლადები (Vercel):
+//   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID — შეტყობინება შენთვის
+//   SUPABASE_URL, SUPABASE_SERVICE_KEY   — შეკვეთების ბაზა (რიგი, სტატუსი, შავი სია)
+const {
+  parseBody, clientIp, rateLimiter, clean, escHtml, phoneKey,
+  priceFromLabel, normalizePriceLabel, newOrderCode,
+  dbConfigured, sb, sbJson, sendTelegram
+} = require('./_lib');
 
-function limited(ip) {
-  const now = Date.now();
-  const arr = (hits.get(ip) || []).filter(t => now - t < WINDOW_MS);
-  arr.push(now);
-  hits.set(ip, arr);
-  return arr.length > LIMIT;
-}
-// ===== Supabase ჩაწერა (არასავალდებულო: თუ ცვლადები არ არის, უბრალოდ გამოტოვებს) =====
-async function dbInsert(table, row) {
-  const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_KEY;
-  if (!url || !key) return;
-  const ctl = new AbortController();
-  const t = setTimeout(() => ctl.abort(), 3000);
-  try {
-    await fetch(`${url.replace(/\/+$/, '')}/rest/v1/${table}`, {
-      method: 'POST',
-      headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-      body: JSON.stringify(row),
-      signal: ctl.signal
-    });
-  } catch (e) { /* ბაზის შეცდომა არ უნდა აფერხებდეს კლიენტს */ }
-  finally { clearTimeout(t); }
-}
-
-const clean = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').slice(0, n);
-const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const limiter = rateLimiter(8, 60 * 60 * 1000);
+const VIP_PRICE = 100;
 
 module.exports = async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
-  const token = process.env.TELEGRAM_BOT_TOKEN, chat = process.env.TELEGRAM_CHAT_ID;
-  if (!token || !chat) return res.status(500).json({ error: 'Telegram not configured' });
+  const hasTelegram = !!(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID);
+  if (!hasTelegram && !dbConfigured()) return res.status(500).json({ error: 'not configured' });
 
-  const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
-  if (limited(ip)) return res.status(429).json({ error: 'Too many requests' });
+  if (limiter.hit(clientIp(req))) return res.status(429).json({ error: 'Too many requests' });
 
-  const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
-  const phoneDigits = clean(b.phone, 30).replace(/\D/g, '');
-  if (phoneDigits.length < 9) return res.status(400).json({ error: 'Bad phone' });
+  const b = parseBody(req);
+  if (!b) return res.status(400).json({ error: 'Bad JSON' });
 
-  const f = (label, v, n) => v ? `${label} ${esc(clean(v, n))}\n` : '';
-  const text =
-    `${b.isVip ? '👑 <b>VIP მოთხოვნა</b>' : '🔧 <b>ახალი შეკვეთა</b>'} <code>${esc(clean(b.id, 20))}</code>\n\n` +
-    f('📱', b.device, 120) +
-    f('🛠', b.caseTitle, 200) +
-    f('💰', b.priceLabel, 20) +
-    `📞 <code>${esc(clean(b.phone, 30))}</code>\n` +
-    f('🔢 AnyDesk:', b.anydesk, 60) +
-    f('💬', b.note, 400) +
-    f('📝', b.techNote, 300);
-
-  try {
-    const dbJob = dbInsert('orders', {
-      order_code: clean(b.id, 20), is_vip: !!b.isVip, phone: clean(b.phone, 30), device: clean(b.device, 120),
-      case_title: clean(b.caseTitle, 200), price_label: clean(b.priceLabel, 20), anydesk: clean(b.anydesk, 60), note: clean(b.note, 400),
-      tech_note: clean(b.techNote, 300), price: Math.max(0, Math.min(10000, parseInt(b.price, 10) || 0))
-    });
-    const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: chat, text, parse_mode: 'HTML', disable_web_page_preview: true })
-    });
-    await dbJob;
-    if (!r.ok) return res.status(502).json({ error: 'Telegram error ' + r.status });
-    return res.status(200).json({ ok: true });
-  } catch (e) {
-    return res.status(502).json({ error: 'Telegram request failed' });
+  // ტელეფონი: მხოლოდ ციფრები, +, ინტერვალი, ტირე და ფრჩხილები
+  const phone = clean(b.phone, 30);
+  if (!/^[+\d\s\-()]{9,30}$/.test(phone) || phoneKey(phone).length < 9) {
+    return res.status(400).json({ error: 'Bad phone' });
   }
+
+  // შავი სია (სერვერზე, ყველა მოწყობილობისთვის)
+  if (dbConfigured()) {
+    try {
+      const bl = await sbJson(`blacklist?select=phone&phone=eq.${phoneKey(phone)}&limit=1`, 3000);
+      if (bl.length) return res.status(403).json({ error: 'blocked' });
+    } catch (e) { /* ბაზის შეცდომისას შეკვეთას არ ვბლოკავთ */ }
+  }
+
+  // ფასი და VIP სერვერზე დგინდება, კლიენტის რიცხვს არ ვენდობით
+  const isVip = b.isVip === true;
+  const priceLabel = isVip ? `${VIP_PRICE}₾` : normalizePriceLabel(b.priceLabel);
+  const price = isVip ? VIP_PRICE : priceFromLabel(priceLabel, 20);
+  const code = newOrderCode(isVip ? 'VIP' : 'FX');
+
+  const row = {
+    order_code: code, is_vip: isVip, phone, device: clean(b.device, 120),
+    case_title: clean(b.caseTitle, 200), price_label: priceLabel, anydesk: clean(b.anydesk, 60),
+    note: clean(b.note, 400), tech_note: clean(b.techNote, 300), price, status: 'queued', paid: false
+  };
+
+  const f = (label, v) => v ? `${label} ${escHtml(v)}\n` : '';
+  const text =
+    `${isVip ? '👑 <b>VIP მოთხოვნა</b>' : '🔧 <b>ახალი შეკვეთა</b>'} <code>${code}</code>\n\n` +
+    f('📱', row.device) + f('🛠', row.case_title) + f('💰', row.price_label) +
+    `📞 <code>${escHtml(phone)}</code>\n` +
+    f('🔢 AnyDesk:', row.anydesk) + f('💬', row.note) + f('📝', row.tech_note);
+
+  let saved = false;
+  if (dbConfigured()) {
+    try {
+      const r = await sb('orders', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(row) }, 5000);
+      saved = r.ok;
+    } catch (e) { saved = false; }
+  }
+  const notified = hasTelegram ? await sendTelegram(text) : false;
+
+  if (!saved && !notified) return res.status(502).json({ error: 'Order could not be delivered' });
+  return res.status(200).json({ ok: true, id: code, priceLabel, price, tracked: saved });
 };

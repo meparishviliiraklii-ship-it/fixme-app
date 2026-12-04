@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/tailwind.css">
   <style>
     :root {
       --bg-page: #f4f7fb;
@@ -88,9 +88,9 @@
 
       <!-- სპეციალისტის ცოცხალი სტატუსი და სწრაფი გადასვლა შეფასებებზე -->
       <div class="flex items-center gap-1.5">
-        <button type="button" onclick="scrollToReviews()" class="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">
+        <button type="button" onclick="scrollToReviews()" style="display:none" class="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">
           <span>⭐</span>
-          <span id="header-rating-val">4.9</span>
+          <span id="header-rating-val"></span>
         </button>
         <div id="header-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold">
           <span class="w-2 h-2 rounded-full bg-emerald-500 live-dot"></span>
@@ -320,9 +320,9 @@
         <div>
           <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
             <span>⭐ შეფასებები</span>
-            <span id="reviews-avg-badge" class="text-xs font-extrabold px-2 py-0.5 rounded-lg bg-amber-100 text-amber-900">4.9 / 5.0</span>
+            <span id="reviews-avg-badge" class="text-xs font-extrabold px-2 py-0.5 rounded-lg bg-amber-100 text-amber-900">…</span>
           </h2>
-          <p class="text-[11px] text-slate-500 mt-0.5">მოგვარებული: <span id="solved-count-display" class="font-bold text-slate-700">140+</span> ქეისი • საშუალო დრო: 15 წთ</p>
+          <p id="solved-count-wrap" class="text-[11px] text-slate-500 mt-0.5" style="display:none">მოგვარებული: <span id="solved-count-display" class="font-bold text-slate-700">0</span> ქეისი</p>
         </div>
         <button type="button" onclick="togglePublicReviewForm()" class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-extrabold transition">
           ✍️ შეფასების დაწერა
@@ -609,7 +609,7 @@
             <h4 class="text-xs font-extrabold text-slate-900">AI დიაგნოსტიკის ლაივ-ლოგები</h4>
             <p class="text-[11px] text-slate-500">შეამოწმეთ ასისტენტის პასუხები და საჭიროებისას შეასწორეთ</p>
           </div>
-          <button type="button" onclick="clearLiveLogs()" class="text-[11px] font-bold text-rose-600 hover:underline">გასუფთავება</button>
+          <button type="button" onclick="clearLiveLogs()" class="text-[11px] font-bold text-blue-600 hover:underline">🔄 განახლება</button>
         </div>
         <div id="admin-live-list" class="space-y-3"></div>
       </div>
@@ -735,15 +735,10 @@
   <div id="toast-banner" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-2xl shadow-xl border border-slate-700 max-w-[90vw] text-center"></div>
 
   <script>
+    // ლოკალურად ინახება მხოლოდ კლიენტის საკუთარი აქტიური შეკვეთის კოდი.
+    // ყველაფერი დანარჩენი (სტატუსი, შეფასებები, ბაზა, რეკვიზიტები) სერვერზეა.
     const STORAGE_KEYS = {
-      KB: 'fixme_kb_v4',
-      ORDERS: 'fixme_orders_v4',
-      LIVE: 'fixme_live_v4',
-      REVIEWS: 'fixme_reviews_v4',
-      BANK: 'fixme_bank_v4',
-      STATUS: 'fixme_status_v4',
-      BLACKLIST: 'fixme_blacklist_v4',
-      ACTIVE_ORDER_ID: 'fixme_active_order_id_v4'
+      ACTIVE_ORDER: 'fixme_active_order_v5'
     };
 
 
@@ -1227,33 +1222,6 @@
       }
     ];
 
-    const DEFAULT_REVIEWS = [
-      {
-        id: 'rev-1',
-        author: 'გიორგი მ.',
-        device: 'Samsung Galaxy A54',
-        stars: 5,
-        text: 'ეკრანზე რეკლამები მივარდებოდა ყოველ წუთს. 10 წუთში დისტანციურად გამისწორა სპეციალისტმა.',
-        date: 'გუშინ'
-      },
-      {
-        id: 'rev-2',
-        author: 'მარიამ კ.',
-        device: 'iPhone 13',
-        stars: 5,
-        text: 'App Store-დან ვერაფერს ვიწერდი, საფოსტო ინდექსი და რეგიონი გამისწორეს სახლიდან გაუსვლელად.',
-        date: '3 დღის წინ'
-      },
-      {
-        id: 'rev-3',
-        author: 'ლევან თ.',
-        device: 'Redmi Note 12',
-        stars: 5,
-        text: 'დაბლოკილ ეკრანზე ფონი თავისით იცვლებოდა და მეხსიერებაც სავსე იყო — უფასო ინსტრუქციითაც კი მარტივად გავასწორე.',
-        date: '1 კვირის წინ'
-      }
-    ];
-
     const DEFAULT_BANK = {
       holder: 'ი/მ ირაკლი მეფარიშვილი',
       whatsapp: '995551706711',
@@ -1308,7 +1276,11 @@
       trackerStars: 5,
       publicStars: 5,
       logoTapCount: 0,
-      logoTapTimer: null
+      logoTapTimer: null,
+      config: null,          // /api/public-დან
+      tracker: null,         // აქტიური შეკვეთის სტატუსი სერვერიდან
+      submittingOrder: false,
+      admin: { orders: [], queries: [], reviews: [], blacklist: [] }
     };
 
     function loadFromStorage(key, fallback) {
@@ -1338,67 +1310,65 @@
       }, 3200);
     }
 
+    // ===== უსაფრთხოება: მომხმარებლის/AI-ს ტექსტი HTML-ში ყოველთვის ამ ფუნქციით უნდა ჩაჯდეს =====
+    function escHtml(v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    // onclick="fn(...)" ატრიბუტისთვის უსაფრთხო არგუმენტი
+    function jsArg(v) {
+      return escHtml(JSON.stringify(String(v == null ? '' : v)));
+    }
+
+    // "50₾-70₾" → 50 (პირველი რიცხვი; ადრე ციფრები ერთდებოდა და გამოდიოდა 5070)
+    function priceFromLabel(label, fallback) {
+      const m = String(label || '').match(/\d+/);
+      const n = m ? parseInt(m[0], 10) : NaN;
+      return Number.isFinite(n) ? n : fallback;
+    }
+
+    // ===== საერთო მონაცემები სერვერიდან (/api/public) — ყველა მომხმარებელი ერთსა და იმავეს ხედავს =====
     function getKb() {
-      const saved = loadFromStorage(STORAGE_KEYS.KB, null);
-      if (Array.isArray(saved) && saved.length > 0) return saved;
-      saveToStorage(STORAGE_KEYS.KB, DEFAULT_KNOWLEDGE_BASE);
-      return JSON.parse(JSON.stringify(DEFAULT_KNOWLEDGE_BASE));
+      const kb = state.config && state.config.kb;
+      return Array.isArray(kb) && kb.length ? kb : DEFAULT_KNOWLEDGE_BASE;
     }
 
-    function saveKb(list) {
-      saveToStorage(STORAGE_KEYS.KB, list);
-    }
 
-    function getOrders() {
-      return loadFromStorage(STORAGE_KEYS.ORDERS, []);
-    }
 
-    function saveOrders(list) {
-      saveToStorage(STORAGE_KEYS.ORDERS, list);
-    }
 
-    function getLiveLogs() {
-      return loadFromStorage(STORAGE_KEYS.LIVE, []);
-    }
 
-    function saveLiveLogs(list) {
-      saveToStorage(STORAGE_KEYS.LIVE, list);
-    }
 
     function getReviews() {
-      const saved = loadFromStorage(STORAGE_KEYS.REVIEWS, null);
-      if (Array.isArray(saved) && saved.length > 0) return saved;
-      saveToStorage(STORAGE_KEYS.REVIEWS, DEFAULT_REVIEWS);
-      return JSON.parse(JSON.stringify(DEFAULT_REVIEWS));
+      return (state.config && Array.isArray(state.config.reviews)) ? state.config.reviews : [];
     }
 
-    function saveReviews(list) {
-      saveToStorage(STORAGE_KEYS.REVIEWS, list);
-    }
 
     function getBank() {
-      return loadFromStorage(STORAGE_KEYS.BANK, DEFAULT_BANK);
+      return (state.config && state.config.bank) ? state.config.bank : DEFAULT_BANK;
     }
 
-    function saveBank(obj) {
-      saveToStorage(STORAGE_KEYS.BANK, obj);
-    }
 
     function getStatus() {
-      return loadFromStorage(STORAGE_KEYS.STATUS, DEFAULT_STATUS);
+      return (state.config && state.config.status) ? state.config.status : DEFAULT_STATUS;
     }
 
-    function saveStatus(obj) {
-      saveToStorage(STORAGE_KEYS.STATUS, obj);
+    async function loadPublicConfig() {
+      try {
+        const r = await fetch('/api/public', { cache: 'no-store' });
+        if (!r.ok) return;
+        const data = await r.json();
+        if (!data || !data.configured) return;
+        state.config = data;
+      } catch (e) { return; }
+      updateHeaderStatus();
+      renderReviews();
+      renderQuickChips();
     }
 
-    function getBlacklist() {
-      return loadFromStorage(STORAGE_KEYS.BLACKLIST, []);
-    }
 
-    function saveBlacklist(list) {
-      saveToStorage(STORAGE_KEYS.BLACKLIST, list);
-    }
+
 
     function getActiveContext() {
       if (state.deviceMode === 'this') {
@@ -1474,7 +1444,8 @@
     }
 
     function formatStepBadges(text) {
-      return (text || '').replace(/\b(Settings|Apps|Display|Font size and style|Screen zoom|Wallpaper and style|Sounds and vibration|Notifications|Messages|Storage|Device care|Smart Switch|Play Store|App Store|General|Cellular|Safari|Calendar|Privacy|Security|Authorization & revocation|Background usage limits|Unrestricted|Autostart|Manage apps|Clear cache|Clear data|Accept|Start Broadcast)\b/g, '<span class="step-badge">$1</span>');
+      // ჯერ ვასუფთავებთ HTML-ს (AI-ს/ბაზის ტექსტი), შემდეგ ვამატებთ ბეჯებს
+      return escHtml(text).replace(/\b(Settings|Apps|Display|Font size and style|Screen zoom|Wallpaper and style|Sounds and vibration|Notifications|Messages|Storage|Device care|Smart Switch|Play Store|App Store|General|Cellular|Safari|Calendar|Privacy|Security|Authorization &amp; revocation|Background usage limits|Unrestricted|Autostart|Manage apps|Clear cache|Clear data|Accept|Start Broadcast)\b/g, '<span class="step-badge">$1</span>');
     }
 
     function matchLocalKnowledgeBase(queryText, ctx) {
@@ -1556,34 +1527,40 @@
     }
 
     async function callGeminiDiagnosis(queryText, ctx, photoObj) {
-      // AI-ს გასაღები სერვერზეა (/api/diagnose), ბრაუზერში აღარ ჩანს
+      // AI-ს გასაღები სერვერზეა (/api/diagnose), ბრაუზერში არ ჩანს.
+      // სერვერი თავად ცდის რამდენიმე მოდელს, ამიტომ აქ ვიმეორებთ მხოლოდ ქსელის შეცდომისას.
       const payload = {
         queryText: String(queryText || ''),
         ctx: { brand: ctx.brand, model: ctx.model, os: ctx.os, langLabel: ctx.langLabel },
         photo: (photoObj && photoObj.dataUrl) ? photoObj.dataUrl : null
       };
-      const delays = [1000, 2000];
-      for (let attempt = 0; attempt <= delays.length; attempt++) {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const ctl = new AbortController();
+        const timer = setTimeout(() => ctl.abort(), 35000);
         try {
           const resp = await fetch('/api/diagnose', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
+            body: JSON.stringify(payload),
+            signal: ctl.signal
           });
           if (resp.status === 429) { state.lastAiError = 'ლიმიტი: ძალიან ბევრი მოთხოვნა, სცადეთ მოგვიანებით'; return null; }
           if (!resp.ok) {
             let detail = '';
             try { detail = (await resp.json()).error || ''; } catch (e) {}
-            throw new Error('HTTP ' + resp.status + (detail ? ' — ' + detail : ''));
+            state.lastAiError = 'HTTP ' + resp.status + (detail ? ' — ' + detail : '');
+            return null;
           }
           const parsed = await resp.json();
-          if (parsed && parsed.title && Array.isArray(parsed.steps) && parsed.steps.length > 0) {
-            return parsed;
-          }
+          if (parsed && parsed.title && Array.isArray(parsed.steps) && parsed.steps.length > 0) return parsed;
+          state.lastAiError = 'AI-მ არასრული პასუხი დააბრუნა';
+          return null;
         } catch (err) {
-          state.lastAiError = String(err.message || err);
-          if (attempt === delays.length) return null;
-          await new Promise(r => setTimeout(r, delays[attempt]));
+          state.lastAiError = err && err.name === 'AbortError' ? 'AI-ს პასუხს დიდი დრო დასჭირდა' : String((err && err.message) || err);
+          if (err && err.name === 'AbortError') return null;
+          if (attempt === 0) await new Promise(r => setTimeout(r, 1500));
+        } finally {
+          clearTimeout(timer);
         }
       }
       return null;
@@ -1614,7 +1591,7 @@
       state.lastAiError = '';
       const aiRes = await callGeminiDiagnosis(effectiveQuery, ctx, state.uploadedPhoto);
       if (aiRes) {
-        const numericPrice = parseInt((aiRes.priceLabel || '20').replace(/[^\d]/g, ''), 10) || 20;
+        const numericPrice = priceFromLabel(aiRes.priceLabel, 20);
         resultObj = {
           id: 'ai-' + Date.now(),
           os: ctx.os,
@@ -1656,9 +1633,6 @@
       state.currentDiagnosis = resultObj;
       renderDiagnosisResult(resultObj, ctx);
 
-      if (!isSilentRefresh) {
-        recordLiveSession(effectiveQuery, ctx, resultObj);
-      }
     }
 
     function renderDiagnosisResult(res, ctx) {
@@ -1688,7 +1662,7 @@
 
       const priceText = res.priceLabel || '20₾';
       document.getElementById('res-remote-top-btn').textContent = `📲 Remote (${priceText})`;
-      document.getElementById('res-remote-main-btn').innerHTML = `<span>📲 სპეციალისტის დისტანციური ჩართვა (${priceText})</span>`;
+      document.getElementById('res-remote-main-btn').innerHTML = `<span>📲 სპეციალისტის დისტანციური ჩართვა (${escHtml(priceText)})</span>`;
 
       const transferBox = document.getElementById('transfer-helper-box');
       if (res.isTransferTool) {
@@ -1720,30 +1694,16 @@
       if (fromB === 'iPhone' && toB === 'iPhone') {
         noteEl.innerHTML = '<b>iPhone → iPhone:</b> ჩართეთ ახალი iPhone, მიიტანეთ ძველთან ახლოს და გამოიყენეთ <b>Quick Start</b> (ეკრანზე გამოჩნდება ლურჯი ანიმაციური კოდი).';
       } else if (toB === 'iPhone') {
-        noteEl.innerHTML = `<b>${fromB} → iPhone:</b> ძველ ტელეფონზე გადმოწერეთ <b>Move to iOS</b>, ხოლო ახალი iPhone-ის საწყის ეკრანზე (Apps & Data) აირჩიეთ <b>Move Data from Android</b>.`;
+        noteEl.innerHTML = `<b>${escHtml(fromB)} → iPhone:</b> ძველ ტელეფონზე გადმოწერეთ <b>Move to iOS</b>, ხოლო ახალი iPhone-ის საწყის ეკრანზე (Apps & Data) აირჩიეთ <b>Move Data from Android</b>.`;
       } else if (toB === 'Samsung') {
-        noteEl.innerHTML = `<b>${fromB} → Samsung:</b> ორივე ტელეფონზე გახსენით <b>Samsung Smart Switch</b> (ახალზე: Receive data, ძველზე: Send data) და დააკავშირეთ Wi-Fi-ით ან კაბელით.`;
+        noteEl.innerHTML = `<b>${escHtml(fromB)} → Samsung:</b> ორივე ტელეფონზე გახსენით <b>Samsung Smart Switch</b> (ახალზე: Receive data, ძველზე: Send data) და დააკავშირეთ Wi-Fi-ით ან კაბელით.`;
       } else if (toB === 'Xiaomi') {
-        noteEl.innerHTML = `<b>${fromB} → Xiaomi:</b> ორივე ტელეფონზე გახსენით <b>Mi Mover</b> (ახალზე: New, ძველზე: Old) და დაასკანერეთ QR კოდი.`;
+        noteEl.innerHTML = `<b>${escHtml(fromB)} → Xiaomi:</b> ორივე ტელეფონზე გახსენით <b>Mi Mover</b> (ახალზე: New, ძველზე: Old) და დაასკანერეთ QR კოდი.`;
       } else {
-        noteEl.innerHTML = `<b>${fromB} → ${toB}:</b> გამოიყენეთ Google-ის სარეზერვო ასლი (<b>Settings > Google > Backup</b>) და ახალ ტელეფონში შეიყვანეთ იგივე Gmail ანგარიში.`;
+        noteEl.innerHTML = `<b>${escHtml(fromB)} → ${escHtml(toB)}:</b> გამოიყენეთ Google-ის სარეზერვო ასლი (<b>Settings > Google > Backup</b>) და ახალ ტელეფონში შეიყვანეთ იგივე Gmail ანგარიში.`;
       }
     }
 
-    function recordLiveSession(query, ctx, res) {
-      const logs = getLiveLogs();
-      logs.unshift({
-        id: 'live-' + Date.now(),
-        time: new Date().toLocaleTimeString('ka-GE', { hour: '2-digit', minute: '2-digit' }),
-        device: `${ctx.model} (${ctx.langLabel})`,
-        query: query,
-        answerTitle: res.title,
-        priceLabel: res.priceLabel || '20₾'
-      });
-      if (logs.length > 40) logs.length = 40;
-      saveLiveLogs(logs);
-      updateAdminBadges();
-    }
 
     function renderIbanCards(targetId) {
       const el = document.getElementById(targetId);
@@ -1751,30 +1711,18 @@
       const bank = getBank();
       const rows = [];
       if (bank.holder) {
-        rows.push(`<p class="text-[11px] font-bold text-slate-700">მიმღები: <span class="text-slate-950">${bank.holder}</span></p>`);
+        rows.push(`<p class="text-[11px] font-bold text-slate-700">მიმღები: <span class="text-slate-950">${escHtml(bank.holder)}</span></p>`);
       }
-      if (bank.tbc) {
-        rows.push(`
+      const card = (iban, name, nameCls, btnCls) => `
           <div class="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-2.5 py-1.5">
             <div>
-              <span class="text-[10px] font-extrabold text-blue-700 block">TBC ბანკი</span>
-              <span class="font-mono font-bold text-slate-900 text-[11px]">${bank.tbc}</span>
+              <span class="text-[10px] font-extrabold ${nameCls} block">${name}</span>
+              <span class="font-mono font-bold text-slate-900 text-[11px]">${escHtml(iban)}</span>
             </div>
-            <button type="button" onclick="copyIbanText('${bank.tbc}')" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-extrabold text-[11px] hover:bg-blue-100">კოპირება</button>
-          </div>
-        `);
-      }
-      if (bank.bog) {
-        rows.push(`
-          <div class="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-2.5 py-1.5">
-            <div>
-              <span class="text-[10px] font-extrabold text-orange-600 block">საქართველოს ბანკი</span>
-              <span class="font-mono font-bold text-slate-900 text-[11px]">${bank.bog}</span>
-            </div>
-            <button type="button" onclick="copyIbanText('${bank.bog}')" class="px-2.5 py-1 rounded-lg bg-orange-50 text-orange-700 font-extrabold text-[11px] hover:bg-orange-100">კოპირება</button>
-          </div>
-        `);
-      }
+            <button type="button" onclick="copyIbanText(${jsArg(iban)})" class="px-2.5 py-1 rounded-lg ${btnCls} font-extrabold text-[11px]">კოპირება</button>
+          </div>`;
+      if (bank.tbc) rows.push(card(bank.tbc, 'TBC ბანკი', 'text-blue-700', 'bg-blue-50 text-blue-700 hover:bg-blue-100'));
+      if (bank.bog) rows.push(card(bank.bog, 'საქართველოს ბანკი', 'text-orange-600', 'bg-orange-50 text-orange-700 hover:bg-orange-100'));
       if (!bank.tbc && !bank.bog) {
         rows.push(`<p class="text-[11px] text-slate-500">ანგარიშის ნომერი მოგეწოდებათ სპეციალისტთან ჩართვისას (გადახდა შედეგის ნახვისას).</p>`);
       }
@@ -1834,87 +1782,98 @@
       });
     }
 
-    function notifyOwner(order) {
+
+    // შეკვეთის გაგზავნა სერვერზე. სერვერი ანიჭებს უნიკალურ კოდს და ადგენს ფასს.
+    async function postOrder(order) {
       try {
-        fetch('/api/order', {
+        const r = await fetch('/api/order', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            id: order.id, isVip: !!order.isVip, phone: order.phone, anydesk: order.anydesk,
-            note: order.note, device: order.device, caseTitle: order.caseTitle,
-            techNote: order.techNote, priceLabel: order.priceLabel, price: order.price
-          }),
-          keepalive: true
-        }).catch(function () {});
-      } catch (e) {}
+          body: JSON.stringify(order)
+        });
+        let data = {};
+        try { data = await r.json(); } catch (e) {}
+        if (r.ok && data.ok) return data;
+        return { error: r.status === 403 ? 'blocked' : r.status === 429 ? 'limit' : 'failed' };
+      } catch (e) {
+        return { error: 'network' };
+      }
     }
 
-    function submitRemoteOrder(openWhatsapp) {
+    function whatsappNumber() {
+      return (getBank().whatsapp || DEFAULT_BANK.whatsapp).replace(/\D/g, '');
+    }
+
+    function rememberActiveOrder(res, device) {
+      saveToStorage(STORAGE_KEYS.ACTIVE_ORDER, { id: res.id, device: device, priceLabel: res.priceLabel, tracked: !!res.tracked });
+      state.tracker = null;
+      renderClientTracker();
+      refreshTrackerStatus();
+    }
+
+    async function submitRemoteOrder(openWhatsapp) {
       const phone = (document.getElementById('remote-phone-input').value || '').trim();
       const anydesk = (document.getElementById('remote-anydesk-input').value || '').trim();
       const note = (document.getElementById('remote-note-input').value || '').trim();
 
-      if (!phone || phone.replace(/\D/g, '').length < 9) {
-        showToast('გთხოვთ მიუთითოთ საკონტაქტო ნომერი');
+      if (!/^[+\d\s\-()]+$/.test(phone) || phone.replace(/\D/g, '').length < 9) {
+        showToast('გთხოვთ მიუთითოთ სწორი საკონტაქტო ნომერი');
         document.getElementById('remote-phone-input').focus();
         return;
       }
-
-      const cleanPhone = phone.replace(/\D/g, '');
-      const blacklist = getBlacklist();
-      if (blacklist.some(b => cleanPhone.endsWith(b.slice(-9)))) {
-        showToast('ამ ნომრიდან განაცხადის გაგზავნა შეზღუდულია');
-        return;
-      }
+      if (state.submittingOrder) return;
+      state.submittingOrder = true;
 
       const ctx = getActiveContext();
       const diag = state.currentDiagnosis;
       const caseTitle = diag ? diag.title : (document.getElementById('problem-input').value.trim() || 'დისტანციური დახმარება');
-      const priceLabel = diag ? (diag.priceLabel || '20₾') : '20₾';
-      const numericPrice = diag ? (diag.price || 20) : 20;
-
-      const orderId = 'FX-' + Math.floor(1000 + Math.random() * 9000);
-      const newOrder = {
-        id: orderId,
-        createdAt: new Date().toLocaleString('ka-GE', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }),
+      const order = {
+        isVip: false,
         phone: phone,
         anydesk: anydesk || 'არ არის მითითებული',
         note: note,
         device: `${ctx.model} (${ctx.langLabel})`,
         caseTitle: caseTitle,
         techNote: diag ? (diag.techNote || '') : '',
-        price: numericPrice,
-        priceLabel: priceLabel,
-        status: 'queued',
-        paid: false,
-        isVip: false
+        priceLabel: diag ? (diag.priceLabel || '20₾') : '20₾'
       };
 
-      const orders = getOrders();
-      orders.unshift(newOrder);
-      saveOrders(orders);
-      notifyOwner(newOrder);
-      saveToStorage(STORAGE_KEYS.ACTIVE_ORDER_ID, orderId);
+      // WhatsApp-ის ფანჯარა ვხსნით დაჭერისთანავე (თორემ ბრაუზერი დაბლოკავს), მისამართს მოგვიანებით ვუთითებთ
+      const waWin = openWhatsapp ? window.open('', '_blank') : null;
+      const res = await postOrder(order);
+      state.submittingOrder = false;
 
-      closeRemoteModal();
-      renderClientTracker();
-      updateHeaderStatus();
-      updateAdminBadges();
-      showToast('განაცხადი მიღებულია! რიგის ნომერი: ' + orderId);
+      if (res.error === 'blocked') {
+        if (waWin) waWin.close();
+        showToast('ამ ნომრიდან განაცხადის გაგზავნა შეზღუდულია');
+        return;
+      }
+
+      const code = res.id || '';
+      if (code) {
+        rememberActiveOrder(res, order.device);
+        closeRemoteModal();
+        showToast('განაცხადი მიღებულია! კოდი: ' + code);
+      } else if (!openWhatsapp) {
+        showToast(res.error === 'limit'
+          ? 'ძალიან ბევრი მცდელობა. გთხოვთ მოგვწეროთ WhatsApp-ზე.'
+          : '⚠️ განაცხადი ვერ გაიგზავნა. სცადეთ ხელახლა ან მოგვწერეთ WhatsApp-ზე.');
+        return;
+      }
 
       if (openWhatsapp) {
-        const bank = getBank();
-        const waNum = (bank.whatsapp || '995551706711').replace(/\D/g, '');
         const msg = encodeURIComponent(
-          `გამარჯობა Fix Me! განაცხადი: ${orderId}\n` +
-          `📱 მოწყობილობა: ${newOrder.device}\n` +
-          `🔧 პრობლემა: ${newOrder.caseTitle}\n` +
-          `💰 ტარიფი: ${newOrder.priceLabel}\n` +
-          `🔢 AnyDesk: ${newOrder.anydesk}\n` +
-          `📞 ტელ: ${newOrder.phone}` +
+          `გამარჯობა Fix Me!` + (code ? ` განაცხადი: ${code}` : '') + `\n` +
+          `📱 მოწყობილობა: ${order.device}\n` +
+          `🔧 პრობლემა: ${order.caseTitle}\n` +
+          `💰 ტარიფი: ${res.priceLabel || order.priceLabel}\n` +
+          `🔢 AnyDesk: ${order.anydesk}\n` +
+          `📞 ტელ: ${order.phone}` +
           (note ? `\n💬 კომენტარი: ${note}` : '')
         );
-        window.open(`https://wa.me/${waNum}?text=${msg}`, '_blank');
+        const url = `https://wa.me/${whatsappNumber()}?text=${msg}`;
+        if (waWin) waWin.location.href = url; else window.location.href = url;
+        if (!code) closeRemoteModal();
       }
     }
 
@@ -1927,107 +1886,116 @@
       document.getElementById('vip-modal').classList.add('hidden');
     }
 
-    function submitVipOrder() {
+    async function submitVipOrder() {
       const name = (document.getElementById('vip-name-input').value || '').trim();
       const phone = (document.getElementById('vip-phone-input').value || '').trim();
 
-      if (!name || !phone || phone.replace(/\D/g, '').length < 9) {
+      if (!name || !/^[+\d\s\-()]+$/.test(phone) || phone.replace(/\D/g, '').length < 9) {
         showToast('გთხოვთ შეავსოთ სახელი და საკონტაქტო ნომერი');
         return;
       }
+      if (state.submittingOrder) return;
+      state.submittingOrder = true;
 
       const ctx = getActiveContext();
-      const orderId = 'VIP-' + Math.floor(1000 + Math.random() * 9000);
-      const vipOrder = {
-        id: orderId,
-        createdAt: new Date().toLocaleString('ka-GE', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }),
+      const order = {
+        isVip: true,
         phone: phone,
         anydesk: 'VIP პრიორიტეტი',
         note: `კლიენტი: ${name}`,
         device: `${ctx.model} (${ctx.langLabel})`,
         caseTitle: `👑 პერსონალური VIP სტატუსი (1 წელი) — ${name}`,
-        techNote: 'პრიორიტეტული VIP კლიენტი — მომსახურება რიგის გარეშე.',
-        price: 100,
-        priceLabel: '100₾',
-        status: 'queued',
-        paid: false,
-        isVip: true
+        techNote: 'პრიორიტეტული VIP კლიენტი — მომსახურება რიგის გარეშე.'
       };
 
-      const orders = getOrders();
-      orders.unshift(vipOrder);
-      saveOrders(orders);
-      notifyOwner(vipOrder);
-      saveToStorage(STORAGE_KEYS.ACTIVE_ORDER_ID, orderId);
-
+      const waWin = window.open('', '_blank');
+      const res = await postOrder(order);
+      state.submittingOrder = false;
+      if (res.error === 'blocked') {
+        if (waWin) waWin.close();
+        showToast('ამ ნომრიდან განაცხადის გაგზავნა შეზღუდულია');
+        return;
+      }
+      const code = res.id || '';
+      if (code) rememberActiveOrder(res, order.device);
       closeVipModal();
-      renderClientTracker();
-      updateHeaderStatus();
-      updateAdminBadges();
-      showToast('VIP მოთხოვნა გაგზავნილია! კოდი: ' + orderId);
+      showToast(code ? 'VIP მოთხოვნა გაგზავნილია! კოდი: ' + code : 'მოგვწერეთ WhatsApp-ზე VIP სტატუსისთვის');
 
-      const bank = getBank();
-      const waNum = (bank.whatsapp || '995551706711').replace(/\D/g, '');
       const msg = encodeURIComponent(
         `👑 გამარჯობა Fix Me! მსურს პერსონალური VIP სტატუსის გააქტიურება (100₾ / წელი)\n` +
-        `კოდი: ${orderId}\n` +
+        (code ? `კოდი: ${code}\n` : '') +
         `👤 სახელი: ${name}\n` +
         `📞 ნომერი: ${phone}`
       );
-      window.open(`https://wa.me/${waNum}?text=${msg}`, '_blank');
+      const url = `https://wa.me/${whatsappNumber()}?text=${msg}`;
+      if (waWin) waWin.location.href = url; else window.location.href = url;
+    }
+
+    function getActiveOrder() {
+      const a = loadFromStorage(STORAGE_KEYS.ACTIVE_ORDER, null);
+      return (a && typeof a === 'object' && a.id) ? a : null;
+    }
+
+    // შეკვეთის რეალური სტატუსი სერვერიდან (ადმინის ცვლილება კლიენტთანაც ჩანს)
+    async function refreshTrackerStatus() {
+      const active = getActiveOrder();
+      if (!active || active.tracked === false) return;
+      try {
+        const r = await fetch('/api/public?order=' + encodeURIComponent(active.id), { cache: 'no-store' });
+        if (r.status === 404) { dismissClientTracker(); return; }
+        if (!r.ok) return;
+        const data = await r.json();
+        if (data && data.status) state.tracker = data;
+      } catch (e) { return; }
+      renderClientTracker();
     }
 
     function renderClientTracker() {
-      const activeId = loadFromStorage(STORAGE_KEYS.ACTIVE_ORDER_ID, null);
       const sec = document.getElementById('client-live-tracker');
-      if (!sec || !activeId) {
-        if (sec) sec.classList.add('hidden');
-        return;
-      }
+      const active = getActiveOrder();
+      if (!sec) return;
+      if (!active) { sec.classList.add('hidden'); return; }
 
-      const orders = getOrders();
-      const order = orders.find(o => o.id === activeId);
-      if (!order) {
-        sec.classList.add('hidden');
-        return;
-      }
+      const live = (state.tracker && state.tracker.id === active.id) ? state.tracker : null;
+      const status = live ? live.status : 'queued';
+      const pos = live ? live.position : 0;
 
       sec.classList.remove('hidden');
-      document.getElementById('tracker-order-id').textContent = order.id;
-      document.getElementById('tracker-device').textContent = order.device;
-      document.getElementById('tracker-price').textContent = order.priceLabel;
+      document.getElementById('tracker-order-id').textContent = active.id;
+      document.getElementById('tracker-device').textContent = active.device || '';
+      document.getElementById('tracker-price').textContent = active.priceLabel || '';
 
       const badge = document.getElementById('tracker-badge');
       const mainMsg = document.getElementById('tracker-main-message');
       const reviewBox = document.getElementById('tracker-review-box');
       const statusCfg = getStatus();
 
-      if (order.status === 'completed') {
+      if (status === 'completed') {
         badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900';
         badge.textContent = '✅ დასრულებულია';
         mainMsg.textContent = 'სამუშაო წარმატებით დასრულდა! მოქმედებს 7-დღიანი გარანტია.';
         reviewBox.classList.remove('hidden');
-      } else if (order.status === 'in_progress') {
+      } else if (status === 'in_progress') {
         badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-emerald-500 text-white';
         badge.textContent = '🟢 სპეციალისტი მზადაა';
         mainMsg.textContent = 'სპეციალისტი მზადაა დასახმარებლად! გთხოვთ გახსნათ AnyDesk და დაადასტუროთ კავშირი (Accept).';
         reviewBox.classList.add('hidden');
       } else {
-        const activeQueue = orders.filter(o => o.status === 'queued' || o.status === 'in_progress').reverse();
-        const pos = Math.max(1, activeQueue.findIndex(o => o.id === order.id) + 1);
         badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900';
-        badge.textContent = `⏳ რიგში ხართ #${pos}`;
+        badge.textContent = pos ? `⏳ რიგში ხართ #${pos}` : '⏳ განაცხადი მიღებულია';
+        const posText = pos ? ` რიგში ხართ #${pos}.` : '';
         if (statusCfg.isBreak) {
-          mainMsg.textContent = `სპეციალისტი ახლა შესვენებაზეა — თქვენი განაცხადი ჩანიშნულია (#${pos}) და ${statusCfg.returnTime}-ზე დაგიკავშირდებით.`;
+          mainMsg.textContent = `სპეციალისტი ახლა შესვენებაზეა — თქვენი განაცხადი ჩანიშნულია და ${statusCfg.returnTime}-ზე დაგიკავშირდებით.${posText}`;
         } else {
-          mainMsg.textContent = `სპეციალისტმა მიიღო თქვენი შეკვეთა — ამჟამად ასრულებს წინა ჩართვას. რიგში ხართ #${pos}.`;
+          mainMsg.textContent = `განაცხადი მიღებულია, სპეციალისტი მალე დაგიკავშირდებათ.${posText}`;
         }
         reviewBox.classList.add('hidden');
       }
     }
 
     function dismissClientTracker() {
-      saveToStorage(STORAGE_KEYS.ACTIVE_ORDER_ID, null);
+      saveToStorage(STORAGE_KEYS.ACTIVE_ORDER, null);
+      state.tracker = null;
       document.getElementById('client-live-tracker').classList.add('hidden');
     }
 
@@ -2039,26 +2007,39 @@
       });
     }
 
-    function submitTrackerReview() {
-      const comment = (document.getElementById('tracker-review-comment').value || '').trim();
-      const activeId = loadFromStorage(STORAGE_KEYS.ACTIVE_ORDER_ID, null);
-      const orders = getOrders();
-      const order = orders.find(o => o.id === activeId);
+    async function postReview(review) {
+      try {
+        const r = await fetch('/api/public', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.assign({ action: 'review' }, review))
+        });
+        let data = {};
+        try { data = await r.json(); } catch (e) {}
+        if (r.ok && data.ok) return data;
+        return { error: r.status === 409 ? 'duplicate' : r.status === 429 ? 'limit' : 'failed' };
+      } catch (e) {
+        return { error: 'network' };
+      }
+    }
 
-      const reviews = getReviews();
-      reviews.unshift({
-        id: 'rev-' + Date.now(),
-        author: 'დადასტურებული კლიენტი',
-        device: order ? order.device : 'სმარტფონი',
+    async function submitTrackerReview() {
+      const comment = (document.getElementById('tracker-review-comment').value || '').trim();
+      const active = getActiveOrder();
+      const res = await postReview({
+        orderCode: active ? active.id : '',
+        device: active ? active.device : '',
         stars: state.trackerStars || 5,
-        text: comment || 'სწრაფი და ხარისხიანი დისტანციური დახმარება.',
-        date: 'ახლახანს'
+        text: comment
       });
-      saveReviews(reviews);
+      if (res.error && res.error !== 'duplicate') {
+        showToast('⚠️ შეფასება ვერ გაიგზავნა, სცადეთ მოგვიანებით');
+        return;
+      }
       document.getElementById('tracker-review-comment').value = '';
-      renderReviews();
       dismissClientTracker();
       showToast('მადლობა შეფასებისთვის!');
+      loadPublicConfig();
     }
 
     function scrollToReviews() {
@@ -2079,9 +2060,9 @@
       });
     }
 
-    function submitPublicReview() {
-      const author = (document.getElementById('public-review-author').value || '').trim() || 'მომხმარებელი';
-      const device = (document.getElementById('public-review-device').value || '').trim() || 'სმარტფონი';
+    async function submitPublicReview() {
+      const author = (document.getElementById('public-review-author').value || '').trim();
+      const device = (document.getElementById('public-review-device').value || '').trim();
       const text = (document.getElementById('public-review-text').value || '').trim();
 
       if (!text) {
@@ -2089,23 +2070,27 @@
         return;
       }
 
-      const reviews = getReviews();
-      reviews.unshift({
-        id: 'rev-' + Date.now(),
-        author,
-        device,
-        stars: state.publicStars || 5,
-        text,
-        date: 'დღეს'
-      });
-      saveReviews(reviews);
+      const res = await postReview({ author, device, stars: state.publicStars || 5, text });
+      if (res.error) {
+        showToast(res.error === 'limit' ? 'ძალიან ბევრი შეფასება, სცადეთ მოგვიანებით' : '⚠️ შეფასება ვერ გაიგზავნა, სცადეთ მოგვიანებით');
+        return;
+      }
 
       document.getElementById('public-review-author').value = '';
       document.getElementById('public-review-device').value = '';
       document.getElementById('public-review-text').value = '';
       document.getElementById('public-review-form').classList.add('hidden');
-      renderReviews();
-      showToast('თქვენი შეფასება გამოქვეყნდა!');
+      showToast('მადლობა! შეფასება გამოჩნდება შემოწმების შემდეგ.');
+    }
+
+    function reviewDate(r) {
+      if (!r.created_at) return '';
+      try { return new Date(r.created_at).toLocaleDateString('ka-GE', { day: 'numeric', month: 'short', year: 'numeric' }); }
+      catch (e) { return ''; }
+    }
+
+    function starsOf(r) {
+      return Math.max(1, Math.min(5, parseInt(r.stars, 10) || 5));
     }
 
     function renderReviews() {
@@ -2113,32 +2098,46 @@
       const container = document.getElementById('reviews-list-container');
       if (!container) return;
 
+      // მხოლოდ რეალური (ბაზაში არსებული, დადასტურებული) შეფასებები
       const avg = reviews.length
-        ? (reviews.reduce((sum, r) => sum + (r.stars || 5), 0) / reviews.length).toFixed(1)
-        : '5.0';
+        ? (reviews.reduce((sum, r) => sum + starsOf(r), 0) / reviews.length).toFixed(1)
+        : null;
 
       const avgBadge = document.getElementById('reviews-avg-badge');
-      if (avgBadge) avgBadge.textContent = `${avg} / 5.0`;
+      if (avgBadge) {
+        avgBadge.textContent = avg ? `${avg} / 5.0` : 'ჯერ არ არის';
+      }
       const headerVal = document.getElementById('header-rating-val');
-      if (headerVal) headerVal.textContent = avg;
+      if (headerVal) {
+        headerVal.textContent = avg || '';
+        const hb = headerVal.closest('button');
+        if (hb) hb.style.display = avg ? '' : 'none';
+      }
 
-      const solvedCount = 140 + getOrders().filter(o => o.status === 'completed').length;
       const solvedEl = document.getElementById('solved-count-display');
-      if (solvedEl) solvedEl.textContent = solvedCount + '+';
+      const solvedWrap = document.getElementById('solved-count-wrap');
+      const solved = state.config ? (state.config.completedCount || 0) : 0;
+      if (solvedEl) solvedEl.textContent = String(solved);
+      if (solvedWrap) solvedWrap.style.display = solved > 0 ? '' : 'none';
+
+      if (!reviews.length) {
+        container.innerHTML = `<p class="text-center py-4 text-xs text-slate-400 font-semibold">ჯერ შეფასებები არ არის — იყავით პირველი!</p>`;
+        return;
+      }
 
       container.innerHTML = reviews.map(r => {
-        const starsStr = '★'.repeat(r.stars || 5) + '☆'.repeat(5 - (r.stars || 5));
+        const n = starsOf(r);
         return `
           <div class="rounded-2xl bg-slate-50/90 border border-slate-200/80 p-3 space-y-1">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5">
-                <span class="text-xs font-extrabold text-slate-900">${r.author}</span>
-                <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600">${r.device}</span>
+                <span class="text-xs font-extrabold text-slate-900">${escHtml(r.author)}</span>
+                <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600">${escHtml(r.device)}</span>
               </div>
-              <span class="text-xs font-bold text-amber-500 tracking-tight">${starsStr}</span>
+              <span class="text-xs font-bold text-amber-500 tracking-tight">${'★'.repeat(n) + '☆'.repeat(5 - n)}</span>
             </div>
-            <p class="text-xs text-slate-700 leading-relaxed">${r.text}</p>
-            <p class="text-[10px] text-slate-400">${r.date || ''}</p>
+            <p class="text-xs text-slate-700 leading-relaxed">${escHtml(r.text)}</p>
+            <p class="text-[10px] text-slate-400">${escHtml(reviewDate(r))}</p>
           </div>
         `;
       }).join('');
@@ -2146,8 +2145,7 @@
 
     function updateHeaderStatus() {
       const statusCfg = getStatus();
-      const orders = getOrders();
-      const activeCount = orders.filter(o => o.status === 'queued' || o.status === 'in_progress').length;
+      const activeCount = state.config ? (state.config.activeCount || 0) : 0;
 
       const pill = document.getElementById('header-status-pill');
       const txt = document.getElementById('header-status-text');
@@ -2206,39 +2204,51 @@
       });
     }
 
-    function mergeServerOrders(rows) {
-      const local = getOrders();
-      const byId = {};
-      local.forEach(o => { byId[o.id] = o; });
-      rows.forEach(r => {
-        const status = (!r.status || r.status === 'new') ? 'queued' : r.status;
-        const cur = byId[r.order_code];
-        if (cur) {
-          cur.status = status;
-          cur.paid = !!r.paid;
-        } else {
-          byId[r.order_code] = {
-            id: r.order_code,
-            createdAt: new Date(r.created_at).toLocaleString('ka-GE', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }),
-            phone: r.phone || '', anydesk: r.anydesk || '', note: r.note || '', device: r.device || '',
-            caseTitle: r.case_title || '', techNote: r.tech_note || '',
-            price: r.price || parseInt(r.price_label, 10) || 0, priceLabel: r.price_label || '',
-            status: status, paid: !!r.paid, isVip: !!r.is_vip
-          };
-        }
-      });
-      const rank = {};
-      rows.forEach((r, i) => { rank[r.order_code] = i; });
-      const merged = Object.values(byId).sort((a, b) =>
-        (rank[a.id] === undefined ? 9999 : rank[a.id]) - (rank[b.id] === undefined ? 9999 : rank[b.id]));
-      saveOrders(merged);
+
+    function mapServerOrder(r) {
+      return {
+        id: r.order_code,
+        createdAtMs: Date.parse(r.created_at) || 0,
+        createdAt: r.created_at ? new Date(r.created_at).toLocaleString('ka-GE', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) : '',
+        phone: r.phone || '', anydesk: r.anydesk || '', note: r.note || '', device: r.device || '',
+        caseTitle: r.case_title || '', techNote: r.tech_note || '',
+        price: r.price || priceFromLabel(r.price_label, 0), priceLabel: r.price_label || '',
+        status: (!r.status || r.status === 'new') ? 'queued' : r.status,
+        paid: !!r.paid, isVip: !!r.is_vip
+      };
     }
 
-    function adminSync(orderId, patch) {
+    function applyAdminData(data) {
+      state.admin.orders = (data.orders || []).map(mapServerOrder);
+      state.admin.queries = data.queries || [];
+      state.admin.reviews = data.reviews || [];
+      state.admin.blacklist = data.blacklist || [];
+    }
+
+    async function refreshAdminData() {
       if (!adminKey) return;
-      adminApi(Object.assign({ action: 'update', id: orderId }, patch)).then(r => {
-        if (!r.ok) showToast('⚠️ სერვერზე შენახვა ვერ მოხერხდა');
-      }).catch(() => showToast('⚠️ სერვერზე შენახვა ვერ მოხერხდა'));
+      try {
+        const r = await adminApi({ action: 'list' });
+        if (!r.ok) { showToast('⚠️ მონაცემების განახლება ვერ მოხერხდა'); return; }
+        applyAdminData(await r.json());
+      } catch (e) { showToast('⚠️ კავშირის შეცდომა'); return; }
+      renderAdminOrders();
+      renderAdminLiveLogs();
+      renderAdminKbAndSettings();
+      updateAdminBadges();
+    }
+
+    // ადმინის მოქმედება სერვერზე; აბრუნებს true/false
+    async function adminAction(payload, okMsg) {
+      if (!adminKey) return false;
+      try {
+        const r = await adminApi(payload);
+        if (r.ok) { if (okMsg) showToast(okMsg); return true; }
+        showToast(r.status === 400 ? '⚠️ არასწორი მონაცემები' : '⚠️ სერვერზე შენახვა ვერ მოხერხდა');
+      } catch (e) {
+        showToast('⚠️ სერვერზე შენახვა ვერ მოხერხდა');
+      }
+      return false;
     }
 
     async function verifyAdminPin() {
@@ -2250,8 +2260,8 @@
       try {
         const r = await adminApi({ action: 'list' });
         if (r.status === 200) {
-          const data = await r.json();
-          mergeServerOrders(data.orders || []);
+          applyAdminData(await r.json());
+          document.getElementById('admin-pin-input').value = '';
           closeAdminPinModal();
           openAdminPanel();
           return;
@@ -2278,8 +2288,8 @@
 
     function closeAdminPanel() {
       document.getElementById('admin-panel-modal').classList.add('hidden');
-      updateHeaderStatus();
-      renderClientTracker();
+      loadPublicConfig();
+      refreshTrackerStatus();
     }
 
     function switchAdminTab(tab) {
@@ -2298,12 +2308,11 @@
     }
 
     function updateAdminBadges() {
-      const orders = getOrders();
-      const activeCount = orders.filter(o => o.status !== 'completed').length;
+      const orders = state.admin.orders;
       const b1 = document.getElementById('admin-orders-badge');
-      if (b1) b1.textContent = activeCount;
+      if (b1) b1.textContent = orders.filter(o => o.status !== 'completed').length;
       const b2 = document.getElementById('admin-live-badge');
-      if (b2) b2.textContent = getLiveLogs().length;
+      if (b2) b2.textContent = state.admin.queries.length;
     }
 
     function syncAdminBreakControls() {
@@ -2322,22 +2331,26 @@
       }
     }
 
+    async function saveStatusToServer(next, okMsg) {
+      const ok = await adminAction({ action: 'setStatus', isBreak: next.isBreak, returnTime: next.returnTime }, okMsg);
+      if (ok) {
+        state.config = Object.assign({}, state.config || {}, { status: next });
+        syncAdminBreakControls();
+        updateHeaderStatus();
+        renderClientTracker();
+      }
+    }
+
     function toggleBreakMode() {
-      const statusCfg = getStatus();
-      statusCfg.isBreak = !statusCfg.isBreak;
-      saveStatus(statusCfg);
-      syncAdminBreakControls();
-      updateHeaderStatus();
-      renderClientTracker();
-      showToast(statusCfg.isBreak ? 'ჩაირთო შესვენების რეჟიმი' : 'ჩაირთო აქტიური სამუშაო რეჟიმი');
+      const cur = getStatus();
+      const next = { isBreak: !cur.isBreak, returnTime: cur.returnTime || '10:00' };
+      saveStatusToServer(next, next.isBreak ? 'ჩაირთო შესვენების რეჟიმი' : 'ჩაირთო აქტიური სამუშაო რეჟიმი');
     }
 
     function updateBreakReturnTime() {
-      const statusCfg = getStatus();
-      statusCfg.returnTime = (document.getElementById('admin-break-time-input').value || '10:00').trim();
-      saveStatus(statusCfg);
-      updateHeaderStatus();
-      renderClientTracker();
+      const cur = getStatus();
+      const t = (document.getElementById('admin-break-time-input').value || '10:00').trim();
+      saveStatusToServer({ isBreak: !!cur.isBreak, returnTime: t }, 'დაბრუნების დრო შენახულია');
     }
 
     function setOrderFilter(filter) {
@@ -2353,8 +2366,8 @@
     }
 
     function renderAdminOrders() {
-      const orders = getOrders();
-      const revenue = orders.filter(o => o.paid).reduce((s, o) => s + (o.price || 0), 0);
+      const orders = state.admin.orders;
+      const revenue = orders.filter(o => o.paid).reduce((s, o) => s + (Number(o.price) || 0), 0);
       const completedCount = orders.filter(o => o.status === 'completed').length;
       const activeCount = orders.filter(o => o.status !== 'completed').length;
       const unpaidCount = orders.filter(o => !o.paid).length;
@@ -2364,6 +2377,12 @@
       document.getElementById('stat-active').textContent = activeCount;
       document.getElementById('stat-unpaid').textContent = unpaidCount;
       document.getElementById('admin-queue-summary').textContent = `რიგში: ${activeCount}`;
+
+      // რიგის ნომერი შემოსვლის დროით (ყველაზე ძველი = #1)
+      const queuePos = {};
+      orders.filter(o => o.status !== 'completed')
+        .slice().sort((a, b) => a.createdAtMs - b.createdAtMs)
+        .forEach((o, i) => { queuePos[o.id] = i + 1; });
 
       let list = orders;
       if (state.orderFilter === 'active') {
@@ -2378,50 +2397,56 @@
         return;
       }
 
-      container.innerHTML = list.map((o, idx) => {
+      const blocked = new Set(state.admin.blacklist);
+      const e = escHtml;
+      container.innerHTML = list.map(o => {
+        const pos = queuePos[o.id] || 0;
         const statusBadge = o.status === 'completed'
           ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">✅ დასრულებული</span>'
           : (o.status === 'in_progress'
               ? '<span class="px-2 py-0.5 rounded bg-blue-600 text-white text-[10px] font-extrabold">🚀 მუშაობის პროცესში</span>'
-              : `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-extrabold">⏳ რიგში #${idx + 1}</span>`);
+              : `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-extrabold">⏳ რიგში #${pos}</span>`);
 
         const paidBadge = o.paid
           ? '<span class="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-extrabold">💳 გადახდილია</span>'
           : '<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-extrabold">გადაუხდელი</span>';
+        const isBlocked = blocked.has((o.phone || '').replace(/\D/g, '').slice(-9));
+        const id = jsArg(o.id);
 
         return `
           <div class="rounded-2xl border ${o.isVip ? 'border-amber-300 bg-amber-50/40' : 'border-slate-200 bg-white'} p-3.5 space-y-2.5 shadow-sm">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="font-mono text-xs font-extrabold text-slate-900">${o.id}</span>
+                <span class="font-mono text-xs font-extrabold text-slate-900">${e(o.id)}</span>
                 ${statusBadge}
                 ${paidBadge}
+                <span class="text-[10px] text-slate-400">${e(o.createdAt)}</span>
               </div>
-              <span class="text-xs font-extrabold text-blue-700">${o.priceLabel}</span>
+              <span class="text-xs font-extrabold text-blue-700">${e(o.priceLabel)}</span>
             </div>
 
             <div class="text-xs space-y-1">
-              <p class="font-extrabold text-slate-900">${o.caseTitle}</p>
-              <p class="text-slate-600">📱 ${o.device} • 📞 <b>${o.phone}</b> • AnyDesk: <span class="font-mono font-bold">${o.anydesk}</span></p>
-              ${o.note ? `<p class="text-slate-500">💬 ${o.note}</p>` : ''}
-              ${o.techNote ? `<p class="text-[11px] bg-blue-50 text-blue-900 px-2.5 py-1.5 rounded-xl border border-blue-100">🔧 <b>მინიშნება:</b> ${o.techNote}</p>` : ''}
+              <p class="font-extrabold text-slate-900">${e(o.caseTitle)}</p>
+              <p class="text-slate-600">📱 ${e(o.device)} • 📞 <b>${e(o.phone)}</b> • AnyDesk: <span class="font-mono font-bold">${e(o.anydesk)}</span></p>
+              ${o.note ? `<p class="text-slate-500">💬 ${e(o.note)}</p>` : ''}
+              ${o.techNote ? `<p class="text-[11px] bg-blue-50 text-blue-900 px-2.5 py-1.5 rounded-xl border border-blue-100">🔧 <b>მინიშნება:</b> ${e(o.techNote)}</p>` : ''}
             </div>
 
             <div class="flex flex-wrap gap-1.5 pt-1 border-t border-slate-100">
-              <button type="button" onclick="updateOrderStatus('${o.id}', 'queued', ${idx + 1})" class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-[11px] font-extrabold">
+              <button type="button" onclick="updateOrderStatus(${id}, 'queued')" class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-[11px] font-extrabold">
                 ⏳ რიგში ჩასმა
               </button>
-              <button type="button" onclick="updateOrderStatus('${o.id}', 'in_progress', ${idx + 1})" class="px-2.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-extrabold">
+              <button type="button" onclick="updateOrderStatus(${id}, 'in_progress')" class="px-2.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-extrabold">
                 🚀 დაწყება (მზად ვარ)
               </button>
-              <button type="button" onclick="updateOrderStatus('${o.id}', 'completed', ${idx + 1})" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold">
+              <button type="button" onclick="updateOrderStatus(${id}, 'completed')" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold">
                 ✅ დასრულება
               </button>
-              <button type="button" onclick="toggleOrderPaid('${o.id}')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold">
+              <button type="button" onclick="toggleOrderPaid(${id})" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold">
                 ${o.paid ? '↩️ გადაუხდელი' : '💳 გადახდილია'}
               </button>
-              <button type="button" onclick="blacklistOrderPhone('${o.phone}')" class="px-2 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold">
-                🚫 ბლოკი
+              <button type="button" onclick="blacklistOrderPhone(${jsArg(o.phone)})" class="px-2 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold">
+                ${isBlocked ? '✅ განბლოკვა' : '🚫 ბლოკი'}
               </button>
             </div>
           </div>
@@ -2429,20 +2454,22 @@
       }).join('');
     }
 
-    function updateOrderStatus(orderId, newStatus, queuePos) {
-      const orders = getOrders();
-      const idx = orders.findIndex(o => o.id === orderId);
-      if (idx === -1) return;
+    function updateOrderStatus(orderId, newStatus) {
+      const orders = state.admin.orders;
+      const o = orders.find(x => x.id === orderId);
+      if (!o) return;
+      const prev = o.status;
 
-      orders[idx].status = newStatus;
-      saveOrders(orders);
-      adminSync(orderId, { status: newStatus });
+      o.status = newStatus;
       renderAdminOrders();
       updateAdminBadges();
-      updateHeaderStatus();
-      renderClientTracker();
+      adminAction({ action: 'update', id: orderId, status: newStatus }).then(ok => {
+        if (!ok) { o.status = prev; renderAdminOrders(); updateAdminBadges(); }
+      });
 
-      const o = orders[idx];
+      const queuePos = orders.filter(x => x.status !== 'completed')
+        .sort((a, b) => a.createdAtMs - b.createdAtMs)
+        .findIndex(x => x.id === orderId) + 1;
       const cleanClientPhone = (o.phone || '').replace(/\D/g, '');
       const waTarget = cleanClientPhone.startsWith('995') ? cleanClientPhone : ('995' + cleanClientPhone.slice(-9));
       const statusCfg = getStatus();
@@ -2458,56 +2485,65 @@
         waMsg = `თქვენი განაცხადი (${o.id}) წარმატებით დასრულდა! მოქმედებს 7-დღიანი გარანტია. მადლობა რომ სარგებლობთ Fix Me-ით.`;
       }
 
-      if (waMsg && waTarget.length >= 11) {
+      if (waMsg && waTarget.length >= 12) {
         window.open(`https://wa.me/${waTarget}?text=${encodeURIComponent(waMsg)}`, '_blank');
       }
     }
 
-    function toggleOrderPaid(orderId) {
-      const orders = getOrders();
-      const idx = orders.findIndex(o => o.id === orderId);
-      if (idx === -1) return;
-      orders[idx].paid = !orders[idx].paid;
-      saveOrders(orders);
-      adminSync(orderId, { paid: orders[idx].paid });
+    async function toggleOrderPaid(orderId) {
+      const o = state.admin.orders.find(x => x.id === orderId);
+      if (!o) return;
+      const next = !o.paid;
+      if (await adminAction({ action: 'update', id: orderId, paid: next })) {
+        o.paid = next;
+        renderAdminOrders();
+      }
+    }
+
+    async function blacklistOrderPhone(phone) {
+      const key = (phone || '').replace(/\D/g, '').slice(-9);
+      if (key.length < 9) return;
+      const isBlocked = state.admin.blacklist.includes(key);
+      const ok = await adminAction(
+        { action: isBlocked ? 'blacklistRemove' : 'blacklistAdd', phone: key },
+        isBlocked ? 'ნომერი ამოღებულია შავი სიიდან' : 'ნომერი დაემატა შავ სიაში: ' + phone
+      );
+      if (!ok) return;
+      state.admin.blacklist = isBlocked
+        ? state.admin.blacklist.filter(p => p !== key)
+        : state.admin.blacklist.concat(key);
       renderAdminOrders();
     }
 
-    function blacklistOrderPhone(phone) {
-      const clean = (phone || '').replace(/\D/g, '');
-      if (!clean) return;
-      const bl = getBlacklist();
-      if (!bl.includes(clean)) {
-        bl.push(clean);
-        saveBlacklist(bl);
-      }
-      showToast('ნომერი დაემატა შავ სიაში: ' + phone);
-    }
-
     function renderAdminLiveLogs() {
-      const logs = getLiveLogs();
+      const logs = state.admin.queries;
       const container = document.getElementById('admin-live-list');
       if (!container) return;
       if (!logs.length) {
         container.innerHTML = `<div class="text-center py-8 text-xs text-slate-400 font-semibold">AI ლაივ-ლოგები ჯერ ცარიელია</div>`;
         return;
       }
-      container.innerHTML = logs.map(l => `
+      const e = escHtml;
+      container.innerHTML = logs.map(l => {
+        const time = l.created_at ? new Date(l.created_at).toLocaleString('ka-GE', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) : '';
+        const answer = l.ai_ok === false
+          ? `<p class="text-xs text-rose-700 font-bold">⚠️ AI-მ ვერ უპასუხა${l.error ? ': ' + e(String(l.error).slice(0, 160)) : ''}</p>`
+          : `<p class="text-xs text-emerald-800 font-bold">🤖 პასუხი: ${e(l.title)}</p>`;
+        return `
         <div class="rounded-2xl border border-slate-200 p-3 space-y-1 bg-slate-50/60">
           <div class="flex items-center justify-between text-[11px]">
-            <span class="font-bold text-blue-700">${l.device}</span>
-            <span class="text-slate-400">${l.time} • ${l.priceLabel}</span>
+            <span class="font-bold text-blue-700">${e(l.model || l.brand)} (${e(l.lang)})</span>
+            <span class="text-slate-400">${e(time)}${l.price_label ? ' • ' + e(l.price_label) : ''}</span>
           </div>
-          <p class="text-xs font-semibold text-slate-800">❓ „${l.query}“</p>
-          <p class="text-xs text-emerald-800 font-bold">🤖 პასუხი: ${l.answerTitle}</p>
-        </div>
-      `).join('');
+          <p class="text-xs font-semibold text-slate-800">❓ „${e(l.query_text)}“</p>
+          ${answer}
+        </div>`;
+      }).join('');
     }
 
     function clearLiveLogs() {
-      saveLiveLogs([]);
-      renderAdminLiveLogs();
-      updateAdminBadges();
+      // ლოგები ბაზაში ინახება — ღილაკი ახლა სიას ანახლებს
+      refreshAdminData();
     }
 
     function renderAdminKbAndSettings() {
@@ -2517,43 +2553,74 @@
       document.getElementById('admin-iban-tbc').value = bank.tbc || '';
       document.getElementById('admin-iban-bog').value = bank.bog || '';
 
+      const e = escHtml;
       const kb = getKb();
       document.getElementById('admin-kb-count').textContent = kb.length;
       const kbList = document.getElementById('admin-kb-list');
       kbList.innerHTML = kb.map(item => `
         <div class="rounded-xl border border-slate-200 p-2.5 flex items-center justify-between gap-2 bg-white">
           <div class="min-w-0">
-            <p class="text-xs font-extrabold text-slate-900 truncate">${item.title}</p>
-            <p class="text-[10px] text-slate-500">OS: ${item.os} • ბრენდი: ${item.brand} • ტარიფი: ${item.priceLabel}</p>
+            <p class="text-xs font-extrabold text-slate-900 truncate">${e(item.title)}</p>
+            <p class="text-[10px] text-slate-500">OS: ${e(item.os)} • ბრენდი: ${e(item.brand)} • ტარიფი: ${e(item.priceLabel)}</p>
           </div>
           <div class="flex items-center gap-1 shrink-0">
-            <button type="button" onclick="editKbCase('${item.id}')" class="px-2 py-1 rounded-lg bg-blue-50 text-blue-700 text-[11px] font-bold">რედაქტ.</button>
-            <button type="button" onclick="deleteKbCase('${item.id}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 text-[11px] font-bold">წაშლა</button>
+            <button type="button" onclick="editKbCase(${jsArg(item.id)})" class="px-2 py-1 rounded-lg bg-blue-50 text-blue-700 text-[11px] font-bold">რედაქტ.</button>
+            <button type="button" onclick="deleteKbCase(${jsArg(item.id)})" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 text-[11px] font-bold">წაშლა</button>
           </div>
         </div>
       `).join('');
 
-      const reviews = getReviews();
+      const reviews = state.admin.reviews;
       const revList = document.getElementById('admin-reviews-list');
+      if (!reviews.length) {
+        revList.innerHTML = `<p class="text-[11px] text-slate-400">შეფასებები ჯერ არ არის</p>`;
+        return;
+      }
       revList.innerHTML = reviews.map(r => `
-        <div class="rounded-xl border border-slate-200 p-2.5 flex items-center justify-between gap-2 bg-white text-xs">
+        <div class="rounded-xl border ${r.approved ? 'border-slate-200 bg-white' : 'border-amber-300 bg-amber-50'} p-2.5 flex items-center justify-between gap-2 text-xs">
           <div class="min-w-0">
-            <p class="font-bold text-slate-900">${r.author} (${'★'.repeat(r.stars || 5)})</p>
-            <p class="text-slate-600 truncate">${r.text}</p>
+            <p class="font-bold text-slate-900">${e(r.author)} (${'★'.repeat(starsOf(r))})${r.approved ? '' : ' <span class="text-amber-700">• მოლოდინში</span>'}</p>
+            <p class="text-slate-600 truncate">${e(r.text)}</p>
           </div>
-          <button type="button" onclick="deleteReviewItem('${r.id}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 text-[11px] font-bold shrink-0">წაშლა</button>
+          <div class="flex items-center gap-1 shrink-0">
+            ${r.approved ? '' : `<button type="button" onclick="approveReviewItem(${jsArg(r.id)})" class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-bold">დადასტურება</button>`}
+            <button type="button" onclick="deleteReviewItem(${jsArg(r.id)})" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 text-[11px] font-bold">წაშლა</button>
+          </div>
         </div>
       `).join('');
     }
 
-    function saveBankSettings() {
-      saveBank({
+    async function saveBankSettings() {
+      const payload = {
+        action: 'setBank',
         holder: (document.getElementById('admin-iban-holder').value || '').trim(),
         whatsapp: (document.getElementById('admin-whatsapp-number').value || '').trim(),
         tbc: (document.getElementById('admin-iban-tbc').value || '').trim(),
         bog: (document.getElementById('admin-iban-bog').value || '').trim()
-      });
-      showToast('საბანკო რეკვიზიტები შენახულია!');
+      };
+      try {
+        const r = await adminApi(payload);
+        if (!r.ok) {
+          showToast(r.status === 400 ? '⚠️ IBAN-ის ფორმატი არასწორია (GE + 20 სიმბოლო)' : '⚠️ შენახვა ვერ მოხერხდა');
+          return;
+        }
+        const data = await r.json();
+        state.config = Object.assign({}, state.config || {}, { bank: data.bank });
+        renderAdminKbAndSettings();
+        showToast('საბანკო რეკვიზიტები შენახულია!');
+      } catch (e) {
+        showToast('⚠️ შენახვა ვერ მოხერხდა');
+      }
+    }
+
+    // ცოდნის ბაზის შენახვა სერვერზე (null = საწყისზე დაბრუნება)
+    async function saveKbToServer(kb, okMsg) {
+      const ok = await adminAction({ action: 'setKb', kb: kb }, okMsg);
+      if (!ok) return false;
+      state.config = Object.assign({}, state.config || {}, { kb: kb });
+      renderAdminKbAndSettings();
+      renderQuickChips();
+      return true;
     }
 
     function saveKbCase() {
@@ -2573,14 +2640,14 @@
         return;
       }
 
-      const kb = getKb();
+      const kb = getKb().slice();
       const newObj = {
         id: editId || ('kb-custom-' + Date.now()),
         os,
         brand,
         tier: priceVal === '50-70' ? 'usb_pc' : 'remote_mobile',
         price: parseInt(priceVal, 10) || 20,
-        priceLabel: priceVal + '₾',
+        priceLabel: priceVal === '50-70' ? '50₾-70₾' : priceVal + '₾',
         usageCount: 10,
         keywords: keywordsRaw.split(',').map(k => k.trim()).filter(Boolean),
         title,
@@ -2597,11 +2664,7 @@
         kb.unshift(newObj);
       }
 
-      saveKb(kb);
-      resetKbForm();
-      renderAdminKbAndSettings();
-      renderQuickChips();
-      showToast('ქეისი შენახულია ცოდნის ბაზაში!');
+      saveKbToServer(kb, 'ქეისი შენახულია ცოდნის ბაზაში!').then(ok => { if (ok) resetKbForm(); });
     }
 
     function editKbCase(id) {
@@ -2633,26 +2696,30 @@
     }
 
     function deleteKbCase(id) {
-      const kb = getKb().filter(k => k.id !== id);
-      saveKb(kb);
-      renderAdminKbAndSettings();
-      renderQuickChips();
-      showToast('ქეისი წაიშალა');
+      if (!confirm('წავშალო ეს ქეისი?')) return;
+      saveKbToServer(getKb().filter(k => k.id !== id), 'ქეისი წაიშალა');
     }
 
     function resetDefaultKb() {
-      saveKb(DEFAULT_KNOWLEDGE_BASE);
-      renderAdminKbAndSettings();
-      renderQuickChips();
-      showToast('საწყისი ცოდნის ბაზა აღდგენილია');
+      if (!confirm('დავაბრუნო საწყისი ცოდნის ბაზა? შენი ცვლილებები წაიშლება.')) return;
+      saveKbToServer(null, 'საწყისი ცოდნის ბაზა აღდგენილია');
     }
 
-    function deleteReviewItem(id) {
-      const reviews = getReviews().filter(r => r.id !== id);
-      saveReviews(reviews);
-      renderAdminKbAndSettings();
-      renderReviews();
-      showToast('შეფასება წაიშალა');
+    async function deleteReviewItem(id) {
+      if (!confirm('წავშალო ეს შეფასება?')) return;
+      if (await adminAction({ action: 'reviewDelete', id: id }, 'შეფასება წაიშალა')) {
+        state.admin.reviews = state.admin.reviews.filter(r => String(r.id) !== String(id));
+        renderAdminKbAndSettings();
+        loadPublicConfig();
+      }
+    }
+
+    async function approveReviewItem(id) {
+      if (await adminAction({ action: 'reviewApprove', id: id }, 'შეფასება გამოქვეყნდა')) {
+        state.admin.reviews.forEach(r => { if (String(r.id) === String(id)) r.approved = true; });
+        renderAdminKbAndSettings();
+        loadPublicConfig();
+      }
     }
 
     // ===== დაკარგული ფუნქციები (აღდგენილია) =====
@@ -2857,7 +2924,8 @@
         handleSecretLogoTap, openAdminPinModal, verifyAdminPin, openAdminPanel, closeAdminPanel,
         switchAdminTab, toggleBreakMode, updateBreakReturnTime, setOrderFilter,
         updateOrderStatus, toggleOrderPaid, blacklistOrderPhone,
-        saveBankSettings, saveKbCase, editKbCase, deleteKbCase, resetDefaultKb
+        saveBankSettings, saveKbCase, editKbCase, deleteKbCase, resetDefaultKb,
+        approveReviewItem, refreshAdminData, refreshTrackerStatus, loadPublicConfig, escHtml
       ];
       const allFunctionsValid = requiredFunctions.every(fn => typeof fn === 'function');
       const samsungMatch = matchLocalKnowledgeBase('რეკლამები მივარდება', { os: 'android', brand: 'Samsung', model: 'Samsung Galaxy A54', langLabel: 'ქართული' });
@@ -2871,13 +2939,28 @@
     }
 
     function initFixMeApp() {
+      // ძველი ვერსიის ლოკალური მონაცემები (შეკვეთები, სტატუსი, შეფასებები...) აღარ გამოიყენება
+      ['fixme_kb_v4', 'fixme_orders_v4', 'fixme_live_v4', 'fixme_reviews_v4', 'fixme_bank_v4',
+       'fixme_status_v4', 'fixme_blacklist_v4', 'fixme_active_order_id_v4'].forEach(k => {
+        try { localStorage.removeItem(k); } catch (e) {}
+      });
       detectCurrentDevice();
       setDeviceMode('this');
       updateHeaderStatus();
       renderClientTracker();
       renderReviews();
-      updateAdminBadges();
       runRegressionSelfTest();
+      loadPublicConfig();
+      refreshTrackerStatus();
+      // სტატუსის პერიოდული განახლება (მხოლოდ როცა გვერდი ჩანს)
+      setInterval(() => {
+        if (document.hidden) return;
+        if (getActiveOrder()) refreshTrackerStatus();
+      }, 30000);
+      setInterval(() => { if (!document.hidden) loadPublicConfig(); }, 120000);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) { loadPublicConfig(); refreshTrackerStatus(); }
+      });
     }
 
     if (document.readyState === 'loading') {

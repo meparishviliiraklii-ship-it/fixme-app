@@ -36,7 +36,7 @@ function buildMessage(queries24, queries7, orders24, orders7, openOrders) {
   m += `💬 კითხვები: <b>${queries24.length}</b>`;
   m += fail24 ? ` (⚠️ AI-მ ვერ უპასუხა: ${fail24})\n` : '\n';
   m += `📥 ახალი შეკვეთები: <b>${orders24.length}</b>\n`;
-  m += `💰 გადახდილი (24სთ): <b>${money(orders24)}₾</b>\n`;
+  m += `💰 გადახდილი (24სთ-ის შეკვეთებიდან): <b>${money(orders24)}₾</b>\n`;
   m += `⏳ ღია შეკვეთები სულ: <b>${openOrders}</b>\n`;
   if (top.length) {
     m += '\n🔥 <b>ხშირი პრობლემები:</b>\n' + top.map(([t, n]) => `• ${esc(t.slice(0, 70))} (${n})`).join('\n') + '\n';
@@ -58,15 +58,16 @@ module.exports = async (req, res) => {
 
   try {
     const now = Date.now();
-    const d1 = new Date(now - 24 * 3600e3).toISOString();
-    const d7 = new Date(now - 7 * 24 * 3600e3).toISOString();
+        const d7 = new Date(now - 7 * 24 * 3600e3).toISOString();
     const [q7, o7, open] = await Promise.all([
-      sbGet(`queries?select=title,ai_ok,query_text,created_at&created_at=gte.${d7}&order=created_at.desc&limit=2000`),
-      sbGet(`orders?select=order_code,price,paid,status,created_at&created_at=gte.${d7}&order=created_at.desc&limit=1000`),
-      sbGet(`orders?select=order_code&status=neq.completed&limit=1000`)
+      sbGet(`queries?select=title,ai_ok,query_text,created_at&created_at=gte.${encodeURIComponent(d7)}&order=created_at.desc&limit=2000`),
+      sbGet(`orders?select=order_code,price,paid,status,created_at&created_at=gte.${encodeURIComponent(d7)}&order=created_at.desc&limit=1000`),
+      sbGet(`orders?select=order_code&status=in.(new,queued,in_progress)&limit=1000`)
     ]);
-    const q24 = q7.filter(q => q.created_at >= d1);
-    const o24 = o7.filter(o => o.created_at >= d1);
+    // თარიღებს რიცხვებად ვადარებთ (ტექსტური შედარება სხვადასხვა ფორმატზე ცდება)
+    const t1 = now - 24 * 3600e3;
+    const q24 = q7.filter(q => Date.parse(q.created_at) >= t1);
+    const o24 = o7.filter(o => Date.parse(o.created_at) >= t1);
     const text = buildMessage(q24, q7, o24, o7, open.length);
     const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
