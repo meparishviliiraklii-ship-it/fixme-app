@@ -1097,6 +1097,48 @@
 
     const DEFAULT_KNOWLEDGE_BASE = [
       {
+        id: 'kb-slow-charging-1',
+        os: 'all',
+        brand: 'ყველა',
+        tier: 'remote_mobile',
+        price: 20,
+        priceLabel: '20₾',
+        usageCount: 12,
+        keywords: ['ნელა იტენება', 'იტენება', 'დატენვა', 'დამტენი', 'იმუხტება', 'charging', 'slow charging', 'fast charging'],
+        title: 'ტელეფონი ნელა იტენება',
+        explanation: 'ყველაზე ხშირი მიზეზი გადახურებაა: როცა ტელეფონი დატენვისას ცხელდება (მაგ. ვიდეოს ან თამაშისას), ის თავს იცავს და დატენვას განზრახ ანელებს. სხვა მიზეზებია გამორთული სწრაფი დატენვა, სუსტი კაბელი ან დამტენი და მტვერი დამტენის ბუდეში.',
+        steps: [
+          'დატენვისას ნუ უყურებთ ვიდეოს და ნუ თამაშობთ — ასე ტელეფონი ნაკლებად ცხელდება და დატენვას აღარ ანელებს.',
+          'სწრაფი დატენვის ჩასართავად Settings-ის ძიებაში ჩაწერეთ „Fast charging“ და ჩართეთ — ზოგ ტელეფონზე ის ქარხნულად გამორთულია.',
+          'სცადეთ სხვა, ორიგინალი კაბელი და დამტენი (მინიმუმ 15-25W) — დაზიანებული ან იაფი კაბელი დენს კარგავს.',
+          'ფრთხილად გაწმინდეთ დამტენის ბუდე ხის კბილის ჩხირით (არა ლითონით) — მტვერი კაბელს ბოლომდე შესვლაში უშლის.',
+          'დატენვისას დაწიეთ ეკრანის სიკაშკაშე და დახურეთ ფონური აპები — ეკრანი ყველაზე მეტ ენერგიას ხარჯავს.'
+        ],
+        title_samsung: 'Samsung ნელა იტენება',
+        steps_samsung: [
+          'დატენვისას ნუ უყურებთ ვიდეოს და ნუ თამაშობთ — Samsung გადახურებისას დატენვას განზრახ ანელებს.',
+          'შედით Settings > Battery > More battery settings და ჩართეთ Fast charging (თუ გაქვთ, Super fast charging-იც) — ასე დატენვა რამდენჯერმე აჩქარდება.',
+          'შეამოწმეთ, რომ ეკრანის ჩაკეტვისას წერია „Fast charging“ ან „Super fast charging“; თუ მხოლოდ „Charging“ წერია, სცადეთ სხვა ორიგინალი კაბელი და 25W დამტენი.',
+          'ფრთხილად გაწმინდეთ დამტენის ბუდე ხის კბილის ჩხირით (არა ლითონით) — მტვერი კაბელს ბოლომდე შესვლაში უშლის.'
+        ],
+        title_iphone: 'iPhone ნელა იტენება',
+        steps_iphone: [
+          'დატენვისას ნუ უყურებთ ვიდეოს და ნუ თამაშობთ — iPhone გადახურებისას დატენვას 80%-ზე აჩერებს ან ანელებს.',
+          'შედით Settings > Battery > Charging (ან Battery Health & Charging) — თუ ჩართულია Optimized Charging ან 80% Limit, iPhone ბოლო პროცენტებს განზრახ ნელა ან მოგვიანებით ტენის. ეს ბატარეას უფრთხილდება და შეგიძლიათ დროებით გამორთოთ.',
+          'სწრაფი დატენვისთვის გამოიყენეთ 20W ან უფრო ძლიერი USB-C დამტენი და ორიგინალი (ან MFi სერტიფიცირებული) კაბელი.',
+          'ფრთხილად გაწმინდეთ დამტენის ბუდე ხის კბილის ჩხირით (არა ლითონით) — მტვერი კაბელს ბოლომდე შესვლაში უშლის.'
+        ],
+        title_xiaomi: 'Xiaomi / Redmi ნელა იტენება',
+        steps_xiaomi: [
+          'დატენვისას ნუ უყურებთ ვიდეოს და ნუ თამაშობთ — Xiaomi გადახურებისას დატენვას განზრახ ანელებს.',
+          'შედით Settings > Battery და შეამოწმეთ, რომ ჩართული არ არის Battery saver; Settings-ის ძიებაში ჩაწერეთ „charging“ და ჩართეთ სწრაფი დატენვის პარამეტრი, თუ ტელეფონს აქვს.',
+          'გამოიყენეთ ტელეფონთან მოყოლილი ორიგინალი დამტენი და კაბელი — Xiaomi-ს სწრაფი დატენვა მხოლოდ მათთან მუშაობს სრული სიჩქარით.',
+          'ფრთხილად გაწმინდეთ დამტენის ბუდე ხის კბილის ჩხირით (არა ლითონით) — მტვერი კაბელს ბოლომდე შესვლაში უშლის.'
+        ],
+        warning: 'თუ ტელეფონი დატენვისას ძალიან ცხელდება, ბატარეა გაბერილია ან დამტენი ბუდე ირყევა, შეწყვიტეთ დატენვა და მიმართეთ სერვისს.',
+        techNote: 'შეამოწმეთ დატენვის სიჩქარე (AccuBattery / ჩაკეტილი ეკრანის წარწერა), ბატარეის ტემპერატურა და ბუდის მდგომარეობა.'
+      },
+      {
         id: 'kb-android-xiaomi-ads-1',
         os: 'android',
         brand: 'ყველა',
@@ -1564,6 +1606,12 @@
 
     const INTENT_GROUPS = [
       {
+        caseId: 'kb-slow-charging-1',
+        os: 'all',
+        phrases: ['ნელა იტენება', 'ნელა იმუხტება', 'დატენვა ნელია', 'ნელი დატენვა'],
+        tokens: ['იტენება', 'დატენვ', 'დამტენ', 'იმუხტება', 'charging']
+      },
+      {
         caseId: 'kb-android-xiaomi-ads-1',
         os: 'android',
         phrases: ['რეკლამები მივარდება', 'რეკლამა მივარდება', 'რეკლამა ამოდის', 'ეკრანზე რეკლამა'],
@@ -1855,13 +1903,26 @@
       };
     }
 
-    async function callGeminiDiagnosis(queryText, ctx, photoObj) {
+    // ბაზის ქეისი AI-სთვის საფუძვლად; null, თუ რეალური დამთხვევა არ არის
+    function buildKbHint(item, ctx) {
+      if (!item || item.id === 'fallback-custom') return null;
+      return {
+        title: getTitleForContext(item, ctx),
+        explanation: getExplanationForContext(item, ctx),
+        steps: getStepsForContext(item, ctx).slice(0, 8),
+        warning: item.warning || '',
+        priceLabel: item.priceLabel || ''
+      };
+    }
+
+    async function callGeminiDiagnosis(queryText, ctx, photoObj, kbHint) {
       // AI-ს გასაღები სერვერზეა (/api/diagnose), ბრაუზერში არ ჩანს.
       // სერვერი თავად ცდის რამდენიმე მოდელს, ამიტომ აქ ვიმეორებთ მხოლოდ ქსელის შეცდომისას.
       const payload = {
         queryText: String(queryText || ''),
         ctx: { brand: ctx.brand, model: ctx.model, os: ctx.os, langLabel: ctx.langLabel },
-        photo: (photoObj && photoObj.dataUrl) ? photoObj.dataUrl : null
+        photo: (photoObj && photoObj.dataUrl) ? photoObj.dataUrl : null,
+        kbHint: kbHint || null
       };
       for (let attempt = 0; attempt < 2; attempt++) {
         const ctl = new AbortController();
@@ -1918,7 +1979,9 @@
       const effectiveQuery = queryText || 'სქრინშოტზე ნაჩვენები პრობლემის დიაგნოსტიკა';
 
       state.lastAiError = '';
-      const aiRes = await callGeminiDiagnosis(effectiveQuery, ctx, state.uploadedPhoto);
+      // ბაზის ქეისს ერთხელ ვპოულობთ: AI-ს ვაწვდით და AI-ს შეცდომისას ვაჩვენებთ
+      const localItem = matchLocalKnowledgeBase(effectiveQuery, ctx);
+      const aiRes = await callGeminiDiagnosis(effectiveQuery, ctx, state.uploadedPhoto, buildKbHint(localItem, ctx));
       if (aiRes) {
         const numericPrice = priceFromLabel(aiRes.priceLabel, 20);
         resultObj = {
@@ -1936,7 +1999,6 @@
           techNote: aiRes.techNote || ''
         };
       } else {
-        const localItem = matchLocalKnowledgeBase(effectiveQuery, ctx);
         resultObj = {
           id: localItem.id,
           os: ctx.os,
@@ -3359,10 +3421,11 @@
       const samsungMatch = matchLocalKnowledgeBase('რეკლამები მივარდება', { os: 'android', brand: 'Samsung', model: 'Samsung Galaxy A54', langLabel: 'ქართული' });
       const iosMatch = matchLocalKnowledgeBase('კალენდრის სპამი', { os: 'ios', brand: 'iPhone', model: 'iPhone 13', langLabel: 'English' });
       const fontMatch = matchLocalKnowledgeBase('ფონტის გადიდება', { os: 'android', brand: 'Samsung', model: 'Samsung', langLabel: 'ქართული' });
+      const chargeMatch = matchLocalKnowledgeBase('ნელა იტენება ტელეფონი', { os: 'android', brand: 'Samsung', model: 'Samsung', langLabel: 'ქართული' });
       const smsMatch = matchLocalKnowledgeBase('სმს შეტყობინებისას ვიბრაციაც ქონდეს', { os: 'android', brand: 'Samsung', model: 'Samsung', langLabel: 'ქართული' });
 
-      if (!allFunctionsValid || !samsungMatch || !iosMatch || fontMatch.id !== 'kb-font-display-size-1' || smsMatch.id !== 'kb-sound-vibration-1') {
-        console.warn('Fix Me Regression Check:', { allFunctionsValid, samsungMatch, iosMatch, fontMatch, smsMatch });
+      if (!allFunctionsValid || !samsungMatch || !iosMatch || fontMatch.id !== 'kb-font-display-size-1' || smsMatch.id !== 'kb-sound-vibration-1' || chargeMatch.id !== 'kb-slow-charging-1') {
+        console.warn('Fix Me Regression Check:', { allFunctionsValid, samsungMatch, iosMatch, fontMatch, smsMatch, chargeMatch });
       }
     }
 
