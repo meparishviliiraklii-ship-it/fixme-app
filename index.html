@@ -158,12 +158,8 @@
         <p class="text-sm text-slate-500 mt-1.5">დაწერე რა ხდება და პასუხს წამებში მიიღებ. უფასოდ.</p>
       </div>
 
-      <!-- რომელ ტელეფონს ვამოწმებთ -->
-      <div class="flex items-center justify-between gap-2 rounded-2xl bg-slate-50 border border-slate-200 px-3.5 py-2.5">
-        <span class="text-sm text-slate-600 min-w-0">📱 <b id="detected-device-pill" class="text-slate-900">ავტო-ამოცნობა</b> <span class="text-slate-400">·</span> <span id="device-lang-caption" class="font-semibold">ქართული</span></span>
-        <button type="button" id="btn-toggle-device" onclick="toggleDeviceSettings()" class="shrink-0 text-xs font-extrabold text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition">შეცვლა</button>
-      </div>
-        <div id="device-settings" class="hidden space-y-2.5 bg-slate-50 rounded-2xl p-3">
+      <!-- რომელ ტელეფონს ვამოწმებთ (ყოველთვის ჩანს) -->
+        <div id="device-settings" class="space-y-2.5 bg-slate-50 rounded-2xl p-3">
           <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
             <button type="button" id="btn-mode-this" onclick="setDeviceMode('this')" class="py-2 px-3 rounded-lg text-xs font-extrabold bg-white text-blue-700 shadow-sm transition">📱 ამ ტელეფონს</button>
             <button type="button" id="btn-mode-other" onclick="setDeviceMode('other')" class="py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">📲 სხვა ტელეფონს</button>
@@ -2761,13 +2757,6 @@
       syncDeviceContext();
     }
 
-    function toggleDeviceSettings() {
-      const box = document.getElementById('device-settings');
-      const btn = document.getElementById('btn-toggle-device');
-      if (!box) return;
-      const nowHidden = box.classList.toggle('hidden');
-      if (btn) btn.textContent = nowHidden ? 'შეცვლა' : 'დახურვა';
-    }
 
     function setDeviceMode(mode) {
       state.deviceMode = mode === 'other' ? 'other' : 'this';
@@ -2918,7 +2907,7 @@
         openLangDropdown, filterLangDropdown, selectOtherLang, syncDeviceContext, renderQuickChips,
         quickAsk, clearProblemInput, handlePhotoUpload, removeUploadedPhoto, runDiagnosis,
         openRemoteModal, closeRemoteModal, switchPrepTab, submitRemoteOrder,
-        openVipModal, closeVipModal, submitVipOrder, toggleDeviceSettings, installApp,
+        openVipModal, closeVipModal, submitVipOrder, installApp,
         renderClientTracker, dismissClientTracker, setTrackerStar, submitTrackerReview,
         scrollToReviews, togglePublicReviewForm, setPublicStar, submitPublicReview, renderReviews,
         handleSecretLogoTap, openAdminPinModal, verifyAdminPin, openAdminPanel, closeAdminPanel,
