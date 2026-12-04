@@ -168,7 +168,9 @@ module.exports = async (req, res) => {
       // ტარიფი მხოლოდ დაშვებული სიიდან (AI-მ შეიძლება სხვა ტექსტი დააბრუნოს)
       parsed.priceLabel = normalizePriceLabel(parsed.priceLabel);
       parsed.steps = parsed.steps.slice(0, 12).map(x => String(x).slice(0, 600));
-      await dbInsert('queries', { query_text: queryText, brand, model: phoneModel, os, lang: langLabel, ai_ok: true, ai_model: aiModel, title: clean(parsed.title, 200), price_label: parsed.priceLabel });
+      await dbInsert('queries', { query_text: queryText, brand, model: phoneModel, os, lang: langLabel, ai_ok: true, ai_model: aiModel, title: clean(parsed.title, 200), price_label: parsed.priceLabel,
+        // თუ წინა მოდელებმა ვერ უპასუხეს, მიზეზს აქაც ვინახავთ (დიაგნოსტიკისთვის)
+        error: errors.length ? errors.join(' | ').slice(0, 500) : null });
       return res.status(200).json(parsed);
     } catch (e) {
       errors.push(`${aiModel}: ${String(e.message || e)}`.slice(0, 110));
