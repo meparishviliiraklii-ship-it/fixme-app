@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Fix Me — პერსონალური IT დახმარება და Remote სერვისი</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" href="/icon-192.png">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Fix Me">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -69,15 +77,12 @@
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
     <div class="max-w-xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
       <button type="button" id="brand-logo-trigger" onclick="handleSecretLogoTap()" class="flex items-center gap-2.5 text-left focus:outline-none select-none active:scale-95 transition-transform">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
-          FM
-        </div>
+        <img src="/icon-192.png" alt="Fix Me" width="40" height="40" class="w-10 h-10 rounded-xl shadow-sm" />
         <div>
           <div class="flex items-center gap-1.5">
             <span class="font-extrabold text-slate-900 text-base tracking-tight">Fix Me</span>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200">IT სერვისი</span>
           </div>
-          <p class="text-[11px] text-slate-500 font-medium leading-tight">პერსონალური IT კონსულტაცია & Remote</p>
+          <p class="text-[11px] text-slate-500 font-medium leading-tight">ტელეფონის დახმარება დისტანციურად</p>
         </div>
       </button>
 
@@ -146,25 +151,23 @@
       </div>
     </section>
 
-    <!-- ნაბიჯი 1: მოწყობილობის და ენის არჩევა -->
-    <section class="card-elevated p-4 space-y-3">
-      <div class="flex items-center justify-between">
-        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">1. რომელ მოწყობილობას ვამოწმებთ?</h2>
-        <span id="detected-device-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
-          ავტო-ამოცნობა
-        </span>
+    <!-- მთავარი: ერთი ველი, ერთი ღილაკი -->
+    <section class="card-elevated p-5 space-y-4">
+      <div>
+        <h1 class="text-2xl font-extrabold text-slate-900 leading-tight">რა პრობლემა აქვს შენს ტელეფონს?</h1>
+        <p class="text-sm text-slate-500 mt-1.5">დაწერე რა ხდება და პასუხს წამებში მიიღებ. უფასოდ.</p>
       </div>
 
-      <!-- გადამრთველი: ამ ტელეფონს vs სხვა ტელეფონს -->
-      <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
-        <button type="button" id="btn-mode-this" onclick="setDeviceMode('this')" class="py-2 px-3 rounded-lg text-xs font-extrabold bg-white text-blue-700 shadow-sm transition">
-          📱 ამ ტელეფონს
-        </button>
-        <button type="button" id="btn-mode-other" onclick="setDeviceMode('other')" class="py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
-          📲 სხვა ტელეფონს
-        </button>
+      <!-- რომელ ტელეფონს ვამოწმებთ -->
+      <div class="flex items-center justify-between gap-2 rounded-2xl bg-slate-50 border border-slate-200 px-3.5 py-2.5">
+        <span class="text-sm text-slate-600 min-w-0">📱 <b id="detected-device-pill" class="text-slate-900">ავტო-ამოცნობა</b> <span class="text-slate-400">·</span> <span id="device-lang-caption" class="font-semibold">ქართული</span></span>
+        <button type="button" id="btn-toggle-device" onclick="toggleDeviceSettings()" class="shrink-0 text-xs font-extrabold text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition">შეცვლა</button>
       </div>
-
+        <div id="device-settings" class="hidden space-y-2.5 bg-slate-50 rounded-2xl p-3">
+          <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+            <button type="button" id="btn-mode-this" onclick="setDeviceMode('this')" class="py-2 px-3 rounded-lg text-xs font-extrabold bg-white text-blue-700 shadow-sm transition">📱 ამ ტელეფონს</button>
+            <button type="button" id="btn-mode-other" onclick="setDeviceMode('other')" class="py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">📲 სხვა ტელეფონს</button>
+          </div>
       <!-- სხვა ტელეფონის არჩევის პანელი -->
       <div id="other-device-panel" class="hidden pt-1 space-y-2.5 border-t border-slate-100">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -187,43 +190,24 @@
         </div>
       </div>
 
-      <!-- მიმდინარე მოწყობილობის ენის სწრაფი გადამრთველი -->
-      <div id="this-device-lang-bar" class="flex items-center justify-between gap-2 pt-1 text-xs">
-        <span class="text-slate-500 font-medium">მენიუს ენა:</span>
-        <div class="flex items-center gap-1">
-          <button type="button" onclick="setThisDeviceLang('en')" id="this-lang-en" class="px-2.5 py-1 rounded-lg font-bold bg-blue-600 text-white text-[11px]">English</button>
-          <button type="button" onclick="setThisDeviceLang('ka')" id="this-lang-ka" class="px-2.5 py-1 rounded-lg font-bold bg-slate-100 text-slate-700 text-[11px]">ქართული</button>
-          <button type="button" onclick="setThisDeviceLang('ru')" id="this-lang-ru" class="px-2.5 py-1 rounded-lg font-bold bg-slate-100 text-slate-700 text-[11px]">Русский</button>
+          <div id="this-device-lang-bar" class="flex items-center justify-between gap-2 text-xs">
+            <span class="text-slate-500 font-medium">მენიუს ენა:</span>
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="setThisDeviceLang('en')" id="this-lang-en" class="px-2.5 py-1 rounded-lg font-bold bg-blue-600 text-white text-[11px]">English</button>
+              <button type="button" onclick="setThisDeviceLang('ka')" id="this-lang-ka" class="px-2.5 py-1 rounded-lg font-bold bg-slate-100 text-slate-700 text-[11px]">ქართული</button>
+              <button type="button" onclick="setThisDeviceLang('ru')" id="this-lang-ru" class="px-2.5 py-1 rounded-lg font-bold bg-slate-100 text-slate-700 text-[11px]">Русский</button>
+            </div>
+          </div>
         </div>
-      </div>
-    </section>
-
-    <!-- ნაბიჯი 2: პრობლემის აღწერა და AI დიაგნოსტიკა -->
-    <section class="card-elevated p-4 space-y-3">
-      <div class="flex items-center justify-between">
-        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">2. აღწერეთ პრობლემა</h2>
-        <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">უფასო დიაგნოსტიკა</span>
-      </div>
 
       <div class="relative">
-        <textarea id="problem-input" rows="3" onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); runDiagnosis(); }" placeholder="მაგალითად: რეკლამები მივარდება ეკრანზე, App Store-დან ვერ ვიწერ აპლიკაციებს, დამავიწყდა პაროლი, დაბლოკილ ეკრანზე ფონი იცვლება..." class="w-full text-sm rounded-2xl border border-slate-300 p-3.5 pr-10 bg-slate-50/70 focus:bg-white focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 resize-none leading-relaxed"></textarea>
-        <button type="button" onclick="clearProblemInput()" title="გასუფთავება" class="absolute top-2.5 right-2.5 w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 flex items-center justify-center text-xs font-bold">
-          ✕
-        </button>
+        <textarea id="problem-input" rows="4" onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); runDiagnosis(); }" placeholder="მაგ. ტელეფონი ნელა იტენება, ვერ ვიწერ აპებს..." class="w-full text-base rounded-2xl border-2 border-slate-200 p-4 pr-10 bg-white focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 resize-none leading-relaxed"></textarea>
+        <button type="button" onclick="clearProblemInput()" title="გასუფთავება" class="absolute top-3 right-3 w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center text-xs font-bold">✕</button>
       </div>
 
-      <!-- სქრინშოტის ატვირთვა და დიაგნოსტიკის გაშვება -->
-      <div class="flex items-center gap-2">
-        <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition">
-          <span>📷</span>
-          <span id="photo-upload-label">ფოტო / სქრინი</span>
-          <input type="file" id="problem-photo-input" accept="image/*" onchange="handlePhotoUpload(event)" class="hidden" />
-        </label>
-
-        <button type="button" id="btn-diagnose" onclick="runDiagnosis()" class="flex-1 py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white text-xs sm:text-sm font-extrabold shadow-sm transition flex items-center justify-center gap-2">
-          <span>🔍 პრობლემის შემოწმება</span>
-        </button>
-      </div>
+      <button type="button" id="btn-diagnose" onclick="runDiagnosis()" class="w-full py-4 px-4 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white text-base font-extrabold shadow-lg shadow-blue-600/25 transition flex items-center justify-center gap-2">
+        <span>🔍 პრობლემის შემოწმება</span>
+      </button>
 
       <!-- ატვირთული ფოტოს პრევიუ -->
       <div id="photo-preview-box" class="hidden flex items-center justify-between bg-blue-50 border border-blue-200 rounded-xl px-3 py-2 text-xs">
@@ -233,12 +217,20 @@
         </div>
         <button type="button" onclick="removeUploadedPhoto()" class="text-rose-600 font-bold px-2 py-1">წაშლა</button>
       </div>
-      <p class="text-[10px] text-slate-400 leading-snug">🔒 ტექსტი და ფოტო ანალიზისთვის იგზავნება AI სერვისში (Google Gemini). ფოტო ჩვენთან არ ინახება. კითხვის ტექსტს ვინახავთ სერვისის გასაუმჯობესებლად, პირადი მონაცემების (პაროლები, ბარათის ნომრები) მითითება არ გჭირდებათ.</p>
-
       <!-- ყველაზე ხშირი პრობლემები -->
-      <div id="quick-chips-wrapper" class="pt-1">
-        <p class="text-[11px] font-bold text-slate-400 mb-2">ხშირი კითხვები (<span id="chips-brand-label">არჩეული მოწყობილობისთვის</span>):</p>
-        <div id="quick-chips-container" class="flex flex-wrap gap-1.5"></div>
+      <div id="quick-chips-wrapper">
+        <p class="text-xs font-bold text-slate-400 mb-2">ხშირი პრობლემები<span id="chips-brand-label" class="hidden"></span></p>
+        <div id="quick-chips-container" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-100 space-y-2">
+        <label class="cursor-pointer inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-700">
+          <span>📷</span>
+          <span id="photo-upload-label">ფოტოს დამატება</span>
+          <input type="file" id="problem-photo-input" accept="image/*" onchange="handlePhotoUpload(event)" class="hidden" />
+        </label>
+
+        <p class="text-[10px] text-slate-400 leading-snug">🔒 ტექსტს AI ამუშავებს (Google Gemini), ფოტო არ ინახება, კითხვას გასაუმჯობესებლად ვინახავთ. პაროლები ნუ ჩაწერთ.</p>
       </div>
     </section>
 
@@ -314,26 +306,12 @@
     </section>
 
     <!-- მუდმივი სწრაფი ბარათი -->
-    <section id="quick-service-banner" class="card-elevated p-4 bg-gradient-to-br from-slate-900 to-slate-800 text-white space-y-3">
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-blue-500/20 text-blue-300 border border-blue-400/30 mb-1">
-            სპეციალისტის დახმარება
-          </span>
-          <h3 class="text-sm sm:text-base font-extrabold leading-snug">ვერ აგვარებთ თავად? ჩავერთვებით დისტანციურად</h3>
-          <p class="text-xs text-slate-300 mt-1 leading-relaxed">
-            AnyDesk-ით ან USB კაბელით 15-20 წუთში გაგისწორებთ პარამეტრებს სახლიდან გაუსვლელად.
-          </p>
-        </div>
+    <section id="quick-service-banner" class="card-elevated p-4 flex items-center justify-between gap-3">
+      <div>
+        <p class="text-sm font-extrabold text-slate-900">ვერ აგვარებთ თავად?</p>
+        <p class="text-xs text-slate-500 mt-0.5">სპეციალისტი დისტანციურად ჩაგერთვებათ</p>
       </div>
-      <div class="grid grid-cols-1 gap-2">
-        <button type="button" onclick="openRemoteModal(true)" class="py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold transition text-center">
-          📲 დისტანციური ჩართვა (20₾-დან)
-        </button>
-        <button type="button" style="display:none" aria-hidden="true" tabindex="-1" onclick="openVipModal()" class="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 text-amber-300 border border-amber-400/30 text-xs font-extrabold transition text-center">
-          👑 VIP სტატუსი (100₾)
-        </button>
-      </div>
+      <button type="button" onclick="openRemoteModal(true)" class="shrink-0 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold transition">📲 20₾-დან</button>
     </section>
 
     <!-- მთავარი მენიუს ქვედა განყოფილება: ⭐ შეფასებები -->
@@ -377,6 +355,10 @@
       <!-- შეფასებების სია -->
       <div id="reviews-list-container" class="space-y-2 max-h-72 overflow-y-auto pr-0.5"></div>
     </section>
+
+    <div id="install-box" class="text-center pb-2">
+      <button type="button" onclick="installApp()" class="text-xs font-bold text-blue-700 hover:text-blue-900">📲 დაამატე მთავარ ეკრანზე</button>
+    </div>
 
   </main>
 
@@ -1725,7 +1707,8 @@
       `).join('');
 
       document.getElementById('res-warning-text').textContent = res.warning || 'მოქმედებების შესრულებამდე დარწმუნდით, რომ გაქვთ სტაბილური ინტერნეტი.';
-      sec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      sec.style.scrollMarginTop = '76px';
+      sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function updateTransferInstructions() {
@@ -2711,6 +2694,14 @@
       syncDeviceContext();
     }
 
+    function toggleDeviceSettings() {
+      const box = document.getElementById('device-settings');
+      const btn = document.getElementById('btn-toggle-device');
+      if (!box) return;
+      const nowHidden = box.classList.toggle('hidden');
+      if (btn) btn.textContent = nowHidden ? 'შეცვლა' : 'დახურვა';
+    }
+
     function setDeviceMode(mode) {
       state.deviceMode = mode === 'other' ? 'other' : 'this';
       const isOther = state.deviceMode === 'other';
@@ -2730,7 +2721,9 @@
     function syncDeviceContext() {
       const ctx = getActiveContext();
       const pill = document.getElementById('detected-device-pill');
-      if (pill) pill.textContent = state.deviceMode === 'this' ? ('ავტო: ' + ctx.brand) : ctx.model;
+      if (pill) pill.textContent = state.deviceMode === 'this' ? ctx.brand : ctx.model;
+      const lcap = document.getElementById('device-lang-caption');
+      if (lcap) lcap.textContent = ctx.langLabel;
       const lbl = document.getElementById('chips-brand-label');
       if (lbl) lbl.textContent = ctx.brand;
       renderQuickChips();
@@ -2743,7 +2736,7 @@
       const items = getKb()
         .filter(i => i.os === 'all' || i.os === ctx.os)
         .sort((a, b) => (b.usageCount || 0) - (a.usageCount || 0))
-        .slice(0, 6);
+        .slice(0, 4);
       box.innerHTML = '';
       items.forEach(item => {
         const btn = document.createElement('button');
@@ -2858,7 +2851,7 @@
         openLangDropdown, filterLangDropdown, selectOtherLang, syncDeviceContext, renderQuickChips,
         quickAsk, clearProblemInput, handlePhotoUpload, removeUploadedPhoto, runDiagnosis,
         openRemoteModal, closeRemoteModal, switchPrepTab, submitRemoteOrder,
-        openVipModal, closeVipModal, submitVipOrder,
+        openVipModal, closeVipModal, submitVipOrder, toggleDeviceSettings, installApp,
         renderClientTracker, dismissClientTracker, setTrackerStar, submitTrackerReview,
         scrollToReviews, togglePublicReviewForm, setPublicStar, submitPublicReview, renderReviews,
         handleSecretLogoTap, openAdminPinModal, verifyAdminPin, openAdminPanel, closeAdminPanel,
@@ -2891,6 +2884,38 @@
       document.addEventListener('DOMContentLoaded', initFixMeApp);
     } else {
       initFixMeApp();
+    }
+
+    // ===== აპის დაყენება (PWA) =====
+    let deferredInstall = null;
+    window.addEventListener('beforeinstallprompt', function(e) { e.preventDefault(); deferredInstall = e; });
+    window.addEventListener('appinstalled', function() {
+      const box = document.getElementById('install-box');
+      if (box) box.classList.add('hidden');
+    });
+    (function hideIfInstalled() {
+      try {
+        const standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone;
+        const box = document.getElementById('install-box');
+        if (standalone && box) box.classList.add('hidden');
+      } catch (e) {}
+    })();
+    function installApp() {
+      if (deferredInstall) {
+        deferredInstall.prompt();
+        deferredInstall = null;
+        return;
+      }
+      const ua = navigator.userAgent || '';
+      const isIos = /iPhone|iPad|iPod/i.test(ua);
+      showToast(isIos
+        ? 'Safari-ში დააჭირეთ გაზიარებას ⬆️ და აირჩიეთ „მთავარ ეკრანზე დამატება"'
+        : 'ბრაუზერის მენიუში (⋮) აირჩიეთ „აპის დაყენება" ან „მთავარ ეკრანზე დამატება"');
+    }
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('/sw.js').catch(function() {});
+      });
     }
 
     document.addEventListener('click', function(e) {
