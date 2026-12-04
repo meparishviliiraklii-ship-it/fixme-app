@@ -67,13 +67,14 @@ module.exports = async (req, res) => {
   try {
     switch (b.action) {
       case 'list': {
-        const [orders, queries, reviews, blacklist] = await Promise.all([
+        const [orders, queries, reviews, blacklist, feedback] = await Promise.all([
           sbJson('orders?select=*&order=created_at.desc&limit=300'),
           sbJson('queries?select=created_at,query_text,brand,model,lang,title,price_label,ai_ok,error&order=created_at.desc&limit=40').catch(() => []),
           sbJson('reviews?select=*&order=created_at.desc&limit=200').catch(() => []),
-          sbJson('blacklist?select=phone&limit=1000').catch(() => [])
+          sbJson('blacklist?select=phone&limit=1000').catch(() => []),
+          sbJson('advice_feedback?select=created_at,helped,title,query_text,brand,model,source&order=created_at.desc&limit=100').catch(() => [])
         ]);
-        return ok(res, { orders, queries, reviews, blacklist: blacklist.map(x => x.phone) });
+        return ok(res, { orders, queries, reviews, blacklist: blacklist.map(x => x.phone), feedback });
       }
 
       case 'update': {

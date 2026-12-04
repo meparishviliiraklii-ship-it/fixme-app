@@ -1,7 +1,8 @@
 // საჯარო მონაცემები ყველა მომხმარებლისთვის (Supabase-დან):
 //   GET  /api/public              → სპეციალისტის სტატუსი, რიგი, რეკვიზიტები, ცოდნის ბაზა, შეფასებები
 //   GET  /api/public?order=FX-... → კონკრეტული შეკვეთის სტატუსი და ადგილი რიგში
-//   POST /api/public {action:'review', ...} → ახალი შეფასება (გამოჩნდება დადასტურების შემდეგ)
+//   POST /api/public {action:'review', ...}   → ახალი შეფასება (გამოჩნდება დადასტურების შემდეგ)
+//   POST /api/public {action:'feedback', ...} → დაეხმარა თუ არა უფასო რჩევა
 const {
   parseBody, clientIp, rateLimiter, clean, ORDER_CODE_RE,
   dbConfigured, sb, sbJson, getSetting
@@ -9,6 +10,10 @@ const {
 
 const reviewLimiter = rateLimiter(3, 60 * 60 * 1000);
 const trackLimiter = rateLimiter(240, 60 * 60 * 1000);
+const feedbackLimiter = rateLimiter(20, 60 * 60 * 1000);
+
+const countRows = path => sb(path, { method: 'HEAD', headers: { Prefer: 'count=exact', Range: '0-0' } }, 5000)
+  .then(r => parseInt((r.headers.get('content-range') || '').split('/')[1], 10) || 0).catch(() => 0);
 
 async function orderStatus(code) {
   const rows = await sbJson(`orders?select=order_code,status,created_at,price_label,device&order_code=eq.${encodeURIComponent(code)}&limit=1`, 5000);
@@ -43,14 +48,14 @@ module.exports = async (req, res) => {
         return res.status(200).json(st);
       }
 
-      const [status, bank, kb, reviews, active, completed] = await Promise.all([
+      const [status, bank, kb, reviews, active, completed, helped] = await Promise.all([
         getSetting('status').catch(() => null),
         getSetting('bank').catch(() => null),
         getSetting('kb').catch(() => null),
         sbJson('reviews?select=id,author,device,stars,text,created_at&approved=eq.true&order=created_at.desc&limit=50', 5000).catch(() => []),
         sbJson('orders?select=order_code&status=in.(new,queued,in_progress)&limit=500', 5000).catch(() => []),
-        sb('orders?select=order_code&status=eq.completed', { method: 'HEAD', headers: { Prefer: 'count=exact', Range: '0-0' } }, 5000)
-          .then(r => parseInt((r.headers.get('content-range') || '').split('/')[1], 10) || 0).catch(() => 0)
+        countRows('orders?select=order_code&status=eq.completed'),
+        countRows('advice_feedback?select=id&helped=eq.true')
       ]);
       // მცირე ქეში CDN-ზე, რომ ბაზა არ გადაიტვირთოს
       res.setHeader('Cache-Control', 'public, s-maxage=15, stale-while-revalidate=60');
@@ -59,6 +64,7 @@ module.exports = async (req, res) => {
         status: status || { isBreak: false, returnTime: '10:00' },
         activeCount: active.length,
         completedCount: completed,
+        helpedCount: helped,
         bank: bank || null,
         kb: Array.isArray(kb) && kb.length ? kb : null,
         reviews
@@ -68,6 +74,19 @@ module.exports = async (req, res) => {
     if (req.method === 'POST') {
       res.setHeader('Cache-Control', 'no-store');
       const b = parseBody(req);
+      if (b && b.action === 'feedback') {
+        if (typeof b.helped !== 'boolean') return res.status(400).json({ error: 'bad request' });
+        if (feedbackLimiter.hit(clientIp(req))) return res.status(429).json({ error: 'Too many requests' });
+        const r = await sb('advice_feedback', {
+          method: 'POST', headers: { Prefer: 'return=minimal' },
+          body: JSON.stringify({
+            helped: b.helped, title: clean(b.title, 200), query_text: clean(b.query, 600),
+            brand: clean(b.brand, 40), model: clean(b.model, 80), source: b.source === 'kb' ? 'kb' : 'ai'
+          })
+        }, 5000);
+        if (!r.ok) return res.status(502).json({ error: 'db ' + r.status });
+        return res.status(200).json({ ok: true });
+      }
       if (!b || b.action !== 'review') return res.status(400).json({ error: 'bad request' });
       if (reviewLimiter.hit(clientIp(req))) return res.status(429).json({ error: 'Too many requests' });
 
