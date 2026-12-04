@@ -1097,6 +1097,48 @@
 
     const DEFAULT_KNOWLEDGE_BASE = [
       {
+        id: 'kb-slow-charging-1',
+        os: 'all',
+        brand: 'ყველა',
+        tier: 'remote_mobile',
+        price: 20,
+        priceLabel: '20₾',
+        usageCount: 12,
+        keywords: ['ნელა იტენება', 'იტენება', 'დატენვა', 'დამტენი', 'იმუხტება', 'slow charging', 'fast charging'],
+        title: 'ტელეფონი ნელა ან საერთოდ არ იტენება',
+        explanation: 'ყველაზე ხშირი მიზეზი გადახურებაა: როცა ტელეფონი დატენვისას ცხელდება (მაგ. ვიდეოს ყურებისას ან თამაშისას), ის თავს იცავს და დატენვას განზრახ ანელებს. სხვა მიზეზებია გამორთული სწრაფი დატენვა, სუსტი კაბელი ან დამტენი და მტვერი დამტენის ბუდეში.',
+        steps: [
+          'დატენვისას ნუ უყურებთ ვიდეოს და ნუ თამაშობთ — ასე ტელეფონი ნაკლებად ცხელდება და დატენვას აღარ ანელებს.',
+          'სწრაფი დატენვის ჩასართავად Settings-ის ძიებაში ჩაწერეთ „Fast charging“ და ჩართეთ — ზოგ ტელეფონზე ის ქარხნულად გამორთულია.',
+          'სცადეთ სხვა, ორიგინალი კაბელი და დამტენი (მინიმუმ 15W, უკეთესია 25W) — დაზიანებული ან იაფი კაბელი დენს კარგავს.',
+          'ფრთხილად გაწმინდეთ დამტენის ბუდე ხის კბილის ჩხირით (არა ლითონით) — მტვერი ხელს უშლის კაბელის ბოლომდე შესვლას.',
+          'დატენვისას დაწიეთ ეკრანის სიკაშკაშე და დახურეთ ფონური აპები — ეკრანი ყველაზე მეტ ენერგიას ხარჯავს.'
+        ],
+        title_samsung: 'Samsung ნელა ან საერთოდ არ იტენება',
+        steps_samsung: [
+          'დატენვისას ნუ უყურებთ ვიდეოს და ნუ თამაშობთ — Samsung გადახურებისას დატენვას განზრახ ანელებს.',
+          'Settings-ის ძიებაში ჩაწერეთ „Fast charging“ და ჩართეთ (თუ გაქვთ, Super fast charging-იც) — ჩვეულებრივ ის არის Settings > Battery > Charging settings-ში (ძველ ვერსიებზე: Battery and device care > Battery > More battery settings). ასე დატენვა საგრძნობლად აჩქარდება.',
+          'შეამოწმეთ, რომ ჩაკეტილ ეკრანზე წერია „Fast charging“ ან „Super fast charging“; თუ მხოლოდ „Charging“ წერია, სცადეთ სხვა ორიგინალი კაბელი და 25W დამტენი.',
+          'ფრთხილად გაწმინდეთ დამტენის ბუდე ხის კბილის ჩხირით (არა ლითონით) — მტვერი ხელს უშლის კაბელის ბოლომდე შესვლას.'
+        ],
+        title_iphone: 'iPhone ნელა ან საერთოდ არ იტენება',
+        steps_iphone: [
+          'დატენვისას ნუ უყურებთ ვიდეოს და ნუ თამაშობთ — iPhone გადახურებისას დატენვას 80%-ზე აჩერებს ან ანელებს.',
+          'შედით Settings > Battery > Charging (ან Battery Health & Charging) — თუ ჩართულია Optimized Battery Charging ან 80% Limit, iPhone ბოლო პროცენტებს განზრახ ნელა ან მოგვიანებით ტენის. ეს ბატარეას უფრთხილდება და შეგიძლიათ დროებით გამორთოთ.',
+          'სწრაფი დატენვისთვის გამოიყენეთ 20W ან უფრო ძლიერი USB-C დამტენი და ორიგინალი (ან MFi სერტიფიცირებული) კაბელი.',
+          'ფრთხილად გაწმინდეთ დამტენის ბუდე ხის კბილის ჩხირით (არა ლითონით) — მტვერი ხელს უშლის კაბელის ბოლომდე შესვლას.'
+        ],
+        title_xiaomi: 'Xiaomi / Redmi ნელა ან საერთოდ არ იტენება',
+        steps_xiaomi: [
+          'დატენვისას ნუ უყურებთ ვიდეოს და ნუ თამაშობთ — Xiaomi გადახურებისას დატენვას განზრახ ანელებს.',
+          'შედით Settings > Battery (MIUI-ზე: Battery & performance) და შეამოწმეთ, რომ ჩართული არ არის Battery saver; Settings-ის ძიებაში ჩაწერეთ „charging“ და ჩართეთ სწრაფი დატენვის პარამეტრი, თუ ტელეფონს აქვს.',
+          'გამოიყენეთ ტელეფონთან ერთად მოყოლილი ორიგინალი დამტენი და კაბელი — Xiaomi-ს სწრაფი დატენვა მხოლოდ მათთან მუშაობს სრული სიჩქარით.',
+          'ფრთხილად გაწმინდეთ დამტენის ბუდე ხის კბილის ჩხირით (არა ლითონით) — მტვერი ხელს უშლის კაბელის ბოლომდე შესვლას.'
+        ],
+        warning: 'თუ ტელეფონი დატენვისას ძალიან ცხელდება, ბატარეა გაბერილია ან დამტენი ბუდე ირყევა, შეწყვიტეთ დატენვა და მიმართეთ სერვისს.',
+        techNote: 'შეამოწმეთ დატენვის სიჩქარე (AccuBattery / ჩაკეტილი ეკრანის წარწერა), ბატარეის ტემპერატურა და ბუდის მდგომარეობა.'
+      },
+      {
         id: 'kb-android-xiaomi-ads-1',
         os: 'android',
         brand: 'ყველა',
@@ -1177,7 +1219,7 @@
         price: 20,
         priceLabel: '20₾',
         usageCount: 15,
-        keywords: ['carousel', 'wallpaper', 'screenlock', 'lock screen', 'ფონი', 'ფონის შეცვლა', 'ფონი თავისით', 'სურათები იცვლება', 'დაბლოკილ ეკრანზე', 'ეკრანის ფონი', 'კარუსელ', 'glance', 'dynamic lock'],
+        keywords: ['carousel', 'wallpaper', 'screenlock', 'lock screen', 'ფონის შეცვლა', 'ფონი თავისით იცვლება', 'სურათები იცვლება', 'დაბლოკილ ეკრანზე', 'ეკრანის ფონი', 'კარუსელ', 'glance', 'dynamic lock'],
         title: 'დაბლოკილ ეკრანზე ფონი თავისით იცვლება',
         title_samsung: 'დაბლოკილ ეკრანზე ფონი თავისით იცვლება (Dynamic Lock screen)',
         title_xiaomi: 'დაბლოკილ ეკრანზე ფონი თავისით იცვლება (Wallpaper Carousel)',
@@ -1350,7 +1392,7 @@
           'გაასუფთავეთ Safari-ს ქეში: Settings > Safari > Clear History and Website Data, ასევე WhatsApp > Settings > Storage and Data > Manage Storage.',
           'გააკეთეთ Force Restart (Volume Up -> Volume Down -> Power ღილაკზე დაჭერა ლოგოს გამოჩენამდე).'
         ],
-        warning: 'თუ მეხსიერება 0 KB-მდეა დასული, არ გადატვირთოთ ტელეფონი სანამ 2-3 GB-ს არ გაათავისუფლებთ (წაშალეთ რამდენიმე მძიმე ვიდეო).',
+        warning: 'თუ თავისუფალი მეხსიერება 0 KB-მდე შემცირდა, არ გადატვირთოთ ტელეფონი, სანამ 2-3 GB-ს არ გაათავისუფლებთ (წაშალეთ რამდენიმე დიდი ვიდეო).',
         techNote: 'Samsung-ზე შეამოწმეთ Device Care > Memory (RAM Plus) და TikTok/Telegram ქეში.'
       },
       {
@@ -1521,7 +1563,7 @@
         usageCount: 8,
         keywords: ['ქართული მენიუ', 'ქართული ენა', 'ენა არ ყენდება', 'us samsung', 'ამერიკული სამსუნგი', 'მენიუს შეცვლა'],
         title: 'ქართული მენიუ არ ყენდება / ნაწილობრივ გადადის (US Samsung / Motorola)',
-        explanation: 'ამერიკული ბაზრისთვის გამოშვებული მოდელები (US ვერსიები) არ არის საერთაშორისო (Global) და მათ ქარხნულ სისტემაში მხოლოდ ამერიკის რეგიონის ენებია ჩაშენებული — ამიტომ სპეციალისტის ჩარევითაც კი სრული ქართული მენიუ ვერ დაყენდება, თუმცა აპლიკაციები და კლავიატურა ჩვეულებრივად ქართულდება.',
+        explanation: 'ამერიკული ბაზრისთვის გამოშვებული მოდელები (US ვერსიები) არ არის საერთაშორისო (Global) და მათ ქარხნულ სისტემაში მხოლოდ ამერიკის რეგიონის ენებია ჩაშენებული — ამიტომ სპეციალისტის ჩარევითაც კი სრული ქართული მენიუ ვერ დაყენდება, თუმცა აპლიკაციები და კლავიატურა ქართულ ენაზე ჩვეულებრივად იმუშავებს.',
         steps: [
           'ქართული კლავიატურის დასაყენებლად: Play Store-დან გადმოწერეთ Gboard > Settings > General management > Keyboard list and default > Gboard > Languages > Georgian.',
           'აპლიკაციების ენის შესაცვლელად: შედით Settings > General management > App languages და აირჩიეთ ქართული იმ აპლიკაციებისთვის, რომლებსაც აქვთ მხარდაჭერა.'
@@ -1586,6 +1628,13 @@
         os: 'all',
         phrases: ['სმს შეტყობინებისას ვიბრაცია', 'ვიბრაციაც ქონდეს', 'მესიჯის ხმა', 'ზარის ვიბრაცია'],
         tokens: ['ვიბრაცი', 'ვიბრო', 'სმს', 'sms', 'vibrate', 'silent']
+      },
+      // ბოლოშია: „დამტენზე რეკლამა ამოდის“ ან „დატენვისას ვიბრაცია“ ჯერ თავის ჯგუფებს უნდა მოხვდეს
+      {
+        caseId: 'kb-slow-charging-1',
+        os: 'all',
+        phrases: ['ნელა იტენება', 'ნელა იმუხტება', 'დატენვა ნელია', 'ნელი დატენვა', 'slow charging'],
+        tokens: ['იტენება', 'დატენვ', 'დამტენ', 'იმუხტება']
       }
     ];
 
@@ -1778,6 +1827,13 @@
     }
 
     function matchLocalKnowledgeBase(queryText, ctx) {
+      return matchLocalKnowledgeBaseDetailed(queryText, ctx).item;
+    }
+
+    // { item, strong }: strong = ზუსტი დამთხვევა (intent-ჯგუფი ან ქულა ≥ 6).
+    // მხოლოდ strong ქეისი იგზავნება AI-სთვის საფუძვლად — სუსტი დამთხვევა AI-ს არასწორ ქეისს მიაწვდიდა.
+    const KB_HINT_MIN_SCORE = 6;
+    function matchLocalKnowledgeBaseDetailed(queryText, ctx) {
       const kb = getKb();
       const qNorm = normalizeText(queryText);
       const brandLow = (ctx.brand || '').toLowerCase();
@@ -1797,7 +1853,7 @@
         const tokenMatch = grp.tokens.some(t => qNorm.includes(normalizeText(t)));
         if (phraseMatch || tokenMatch) {
           const found = candidates.find(c => c.id === grp.caseId);
-          if (found) return found;
+          if (found) return { item: found, strong: true };
         }
       }
 
@@ -1827,9 +1883,9 @@
         }
       }
 
-      if (bestItem) return bestItem;
+      if (bestItem) return { item: bestItem, strong: bestScore >= KB_HINT_MIN_SCORE };
 
-      return {
+      return { strong: false, item: {
         id: 'fallback-custom',
         os: ctx.os,
         brand: ctx.brand,
@@ -1852,16 +1908,29 @@
             ],
         warning: 'არ გააკეთოთ ქარხნული განულება (Factory Reset / Erase All) მონაცემების წინასწარ შენახვის გარეშე.',
         techNote: 'სპეციალისტმა AnyDesk-ით შეამოწმოს კონკრეტული სიმპტომი.'
+      } };
+    }
+
+    // ბაზის ქეისი AI-სთვის საფუძვლად; null, თუ რეალური დამთხვევა არ არის
+    function buildKbHint(item, ctx) {
+      if (!item || item.id === 'fallback-custom') return null;
+      return {
+        title: getTitleForContext(item, ctx),
+        explanation: getExplanationForContext(item, ctx),
+        steps: getStepsForContext(item, ctx).slice(0, 8),
+        warning: item.warning || '',
+        priceLabel: item.priceLabel || ''
       };
     }
 
-    async function callGeminiDiagnosis(queryText, ctx, photoObj) {
+    async function callGeminiDiagnosis(queryText, ctx, photoObj, kbHint) {
       // AI-ს გასაღები სერვერზეა (/api/diagnose), ბრაუზერში არ ჩანს.
       // სერვერი თავად ცდის რამდენიმე მოდელს, ამიტომ აქ ვიმეორებთ მხოლოდ ქსელის შეცდომისას.
       const payload = {
         queryText: String(queryText || ''),
         ctx: { brand: ctx.brand, model: ctx.model, os: ctx.os, langLabel: ctx.langLabel },
-        photo: (photoObj && photoObj.dataUrl) ? photoObj.dataUrl : null
+        photo: (photoObj && photoObj.dataUrl) ? photoObj.dataUrl : null,
+        kbHint: kbHint || null
       };
       for (let attempt = 0; attempt < 2; attempt++) {
         const ctl = new AbortController();
@@ -1918,7 +1987,10 @@
       const effectiveQuery = queryText || 'სქრინშოტზე ნაჩვენები პრობლემის დიაგნოსტიკა';
 
       state.lastAiError = '';
-      const aiRes = await callGeminiDiagnosis(effectiveQuery, ctx, state.uploadedPhoto);
+      // ბაზის ქეისს ერთხელ ვპოულობთ: AI-ს ვაწვდით და AI-ს შეცდომისას ვაჩვენებთ
+      const kbMatch = matchLocalKnowledgeBaseDetailed(effectiveQuery, ctx);
+      const localItem = kbMatch.item;
+      const aiRes = await callGeminiDiagnosis(effectiveQuery, ctx, state.uploadedPhoto, kbMatch.strong ? buildKbHint(localItem, ctx) : null);
       if (aiRes) {
         const numericPrice = priceFromLabel(aiRes.priceLabel, 20);
         resultObj = {
@@ -1936,7 +2008,6 @@
           techNote: aiRes.techNote || ''
         };
       } else {
-        const localItem = matchLocalKnowledgeBase(effectiveQuery, ctx);
         resultObj = {
           id: localItem.id,
           os: ctx.os,
@@ -3159,19 +3230,23 @@
       return '';
     }
 
-    function getTitleForContext(item, ctx) {
+    // ბრენდის ვარიანტი; ძველ ქეისებში iPhone-ის ველები *_ios სახელითაა შენახული
+    function brandField(item, field, ctx) {
       const k = brandKey(ctx);
-      return (k && item['title_' + k]) || item.title || '';
+      if (!k) return undefined;
+      return item[field + '_' + k] || (k === 'iphone' ? item[field + '_ios'] : undefined);
+    }
+
+    function getTitleForContext(item, ctx) {
+      return brandField(item, 'title', ctx) || item.title || '';
     }
 
     function getExplanationForContext(item, ctx) {
-      const k = brandKey(ctx);
-      return (k && item['explanation_' + k]) || item.explanation || '';
+      return brandField(item, 'explanation', ctx) || item.explanation || '';
     }
 
     function getStepsForContext(item, ctx) {
-      const k = brandKey(ctx);
-      const s = (k && item['steps_' + k]) || item.steps || [];
+      const s = brandField(item, 'steps', ctx) || item.steps || [];
       return Array.isArray(s) ? s : [];
     }
 
@@ -3359,10 +3434,11 @@
       const samsungMatch = matchLocalKnowledgeBase('რეკლამები მივარდება', { os: 'android', brand: 'Samsung', model: 'Samsung Galaxy A54', langLabel: 'ქართული' });
       const iosMatch = matchLocalKnowledgeBase('კალენდრის სპამი', { os: 'ios', brand: 'iPhone', model: 'iPhone 13', langLabel: 'English' });
       const fontMatch = matchLocalKnowledgeBase('ფონტის გადიდება', { os: 'android', brand: 'Samsung', model: 'Samsung', langLabel: 'ქართული' });
+      const chargeMatch = matchLocalKnowledgeBase('ნელა იტენება ტელეფონი', { os: 'android', brand: 'Samsung', model: 'Samsung', langLabel: 'ქართული' });
       const smsMatch = matchLocalKnowledgeBase('სმს შეტყობინებისას ვიბრაციაც ქონდეს', { os: 'android', brand: 'Samsung', model: 'Samsung', langLabel: 'ქართული' });
 
-      if (!allFunctionsValid || !samsungMatch || !iosMatch || fontMatch.id !== 'kb-font-display-size-1' || smsMatch.id !== 'kb-sound-vibration-1') {
-        console.warn('Fix Me Regression Check:', { allFunctionsValid, samsungMatch, iosMatch, fontMatch, smsMatch });
+      if (!allFunctionsValid || !samsungMatch || !iosMatch || fontMatch.id !== 'kb-font-display-size-1' || smsMatch.id !== 'kb-sound-vibration-1' || chargeMatch.id !== 'kb-slow-charging-1') {
+        console.warn('Fix Me Regression Check:', { allFunctionsValid, samsungMatch, iosMatch, fontMatch, smsMatch, chargeMatch });
       }
     }
 
