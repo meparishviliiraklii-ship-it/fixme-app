@@ -2,12 +2,12 @@
 // გარემოს ცვლადები (Vercel > Settings > Environment Variables):
 //   GEMINI_API_KEY  — აუცილებელია
 //   AI_MODEL        — არასავალდებულო: სასურველი მოდელი, რომელსაც პირველს ვცდით
-//                     (სხვა შემთხვევაში: gemini-2.5-flash, შემდეგ lite და სხვა სათადარიგო მოდელები)
+//                     (სხვა შემთხვევაში: gemini-flash-lite-latest, შემდეგ სხვა სათადარიგო მოდელები)
 const { parseBody, clientIp, rateLimiter, dbInsert, normalizePriceLabel } = require('./_lib');
 
-// gemini-2.5-flash პირველია: lite მოდელები ქართულ ტექსტში ზოგჯერ სიტყვებს ამახინჯებენ
-// (მაგ. „კაბელიზიზიანებაზე“). lite რჩება სათადარიგოდ.
-const BASE_MODELS = [process.env.AI_MODEL, 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-3-flash-preview'].filter(Boolean);
+// gemini-2.5-* ახალ ანგარიშებზე აღარ მუშაობს (Google: HTTP 404 "no longer available to new users").
+// gemini-flash-lite-latest სწრაფია და ახალი წესებით (temperature 0.4, ორთოგრაფიის წესი) სწორ ქართულს წერს.
+const BASE_MODELS = [process.env.AI_MODEL, 'gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-3-flash-preview'].filter(Boolean);
 const API = 'https://generativelanguage.googleapis.com/v1beta';
 // vercel.json-ში maxDuration = 30 წამი. ყველაფერი (მოდელების ძებნა + მცდელობები) უნდა მოთავსდეს
 // 25 წამში, რომ Vercel-მა ფუნქცია შუაში არ გაწყვიტოს.
