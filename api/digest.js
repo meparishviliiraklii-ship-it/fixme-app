@@ -25,7 +25,7 @@ async function sbGet(path) {
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const money = rows => rows.filter(o => o.paid).reduce((s, o) => s + (Number(o.price) || 0), 0);
 
-function buildMessage(queries24, queries7, orders24, orders7, openOrders) {
+function buildMessage(queries24, queries7, orders24, orders7, openOrders, fb24 = [], fb7 = []) {
   const fail24 = queries24.filter(q => q.ai_ok === false).length;
   const counts = {};
   queries24.forEach(q => { if (q.title) counts[q.title] = (counts[q.title] || 0) + 1; });
@@ -38,11 +38,18 @@ function buildMessage(queries24, queries7, orders24, orders7, openOrders) {
   m += `📥 ახალი შეკვეთები: <b>${orders24.length}</b>\n`;
   m += `💰 გადახდილი (24სთ-ის შეკვეთებიდან): <b>${money(orders24)}₾</b>\n`;
   m += `⏳ ღია შეკვეთები სულ: <b>${openOrders}</b>\n`;
+  const yes24 = fb24.filter(f => f.helped).length, no24 = fb24.length - yes24;
+  if (fb24.length) m += `🙌 უფასო რჩევამ უშველა: <b>${yes24}</b> • ვერ უშველა: <b>${no24}</b>\n`;
+  const notHelped = {};
+  fb24.filter(f => !f.helped && f.title).forEach(f => { notHelped[f.title] = (notHelped[f.title] || 0) + 1; });
+  const weak = Object.entries(notHelped).sort((a, b) => b[1] - a[1]).slice(0, 3);
   if (top.length) {
     m += '\n🔥 <b>ხშირი პრობლემები:</b>\n' + top.map(([t, n]) => `• ${esc(t.slice(0, 70))} (${n})`).join('\n') + '\n';
   }
+  if (weak.length) m += '\n👎 <b>რჩევამ ვერ უშველა:</b>\n' + weak.map(([t, n]) => `• ${esc(t.slice(0, 70))} (${n})`).join('\n') + '\n';
   if (failedTexts.length) m += '\n⚠️ <b>AI-ს გაუჭირდა:</b>\n' + failedTexts.join('\n') + '\n';
   m += `\n📅 7 დღე: კითხვა ${queries7.length}, შეკვეთა ${orders7.length}, გადახდილი ${money(orders7)}₾`;
+  if (fb7.length) m += `, რჩევამ უშველა ${fb7.filter(f => f.helped).length}/${fb7.length}`;
   return m;
 }
 
@@ -59,16 +66,18 @@ module.exports = async (req, res) => {
   try {
     const now = Date.now();
         const d7 = new Date(now - 7 * 24 * 3600e3).toISOString();
-    const [q7, o7, open] = await Promise.all([
+    const [q7, o7, open, f7] = await Promise.all([
       sbGet(`queries?select=title,ai_ok,query_text,created_at&created_at=gte.${encodeURIComponent(d7)}&order=created_at.desc&limit=2000`),
       sbGet(`orders?select=order_code,price,paid,status,created_at&created_at=gte.${encodeURIComponent(d7)}&order=created_at.desc&limit=1000`),
-      sbGet(`orders?select=order_code&status=in.(new,queued,in_progress)&limit=1000`)
+      sbGet(`orders?select=order_code&status=in.(new,queued,in_progress)&limit=1000`),
+      sbGet(`advice_feedback?select=helped,title,created_at&created_at=gte.${encodeURIComponent(d7)}&limit=2000`).catch(() => [])
     ]);
     // თარიღებს რიცხვებად ვადარებთ (ტექსტური შედარება სხვადასხვა ფორმატზე ცდება)
     const t1 = now - 24 * 3600e3;
     const q24 = q7.filter(q => Date.parse(q.created_at) >= t1);
     const o24 = o7.filter(o => Date.parse(o.created_at) >= t1);
-    const text = buildMessage(q24, q7, o24, o7, open.length);
+    const f24 = f7.filter(f => Date.parse(f.created_at) >= t1);
+    const text = buildMessage(q24, q7, o24, o7, open.length, f24, f7);
     const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ chat_id: chat, text, parse_mode: 'HTML', disable_web_page_preview: true })

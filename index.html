@@ -156,14 +156,11 @@
       <div>
         <h1 class="text-2xl font-extrabold text-slate-900 leading-tight">რა პრობლემა აქვს შენს ტელეფონს?</h1>
         <p class="text-sm text-slate-500 mt-1.5">დაწერე რა ხდება და პასუხს წამებში მიიღებ. უფასოდ.</p>
+        <p id="free-helped-badge" class="hidden mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-2.5 py-1.5"></p>
       </div>
 
-      <!-- რომელ ტელეფონს ვამოწმებთ -->
-      <div class="flex items-center justify-between gap-2 rounded-2xl bg-slate-50 border border-slate-200 px-3.5 py-2.5">
-        <span class="text-sm text-slate-600 min-w-0">📱 <b id="detected-device-pill" class="text-slate-900">ავტო-ამოცნობა</b> <span class="text-slate-400">·</span> <span id="device-lang-caption" class="font-semibold">ქართული</span></span>
-        <button type="button" id="btn-toggle-device" onclick="toggleDeviceSettings()" class="shrink-0 text-xs font-extrabold text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition">შეცვლა</button>
-      </div>
-        <div id="device-settings" class="hidden space-y-2.5 bg-slate-50 rounded-2xl p-3">
+      <!-- რომელ ტელეფონს ვამოწმებთ (ყოველთვის ჩანს) -->
+        <div id="device-settings" class="space-y-2.5 bg-slate-50 rounded-2xl p-3">
           <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
             <button type="button" id="btn-mode-this" onclick="setDeviceMode('this')" class="py-2 px-3 rounded-lg text-xs font-extrabold bg-white text-blue-700 shadow-sm transition">📱 ამ ტელეფონს</button>
             <button type="button" id="btn-mode-other" onclick="setDeviceMode('other')" class="py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">📲 სხვა ტელეფონს</button>
@@ -291,6 +288,25 @@
       <div id="res-warning-box" class="rounded-2xl bg-amber-50 border border-amber-200 p-3 flex items-start gap-2.5">
         <span class="text-base leading-none mt-0.5">⚠️</span>
         <p id="res-warning-text" class="text-xs text-amber-950 font-medium leading-relaxed"></p>
+      </div>
+
+      <!-- უფასო რჩევის შედეგი: მოგვარდა თუ არა -->
+      <div id="res-feedback-box" class="rounded-2xl border border-slate-200 bg-white p-3.5">
+        <div id="res-feedback-ask" class="space-y-2.5">
+          <p class="text-sm font-extrabold text-slate-900 text-center">სცადეთ ნაბიჯები? მოგვარდა პრობლემა?</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="sendAdviceFeedback(true)" class="py-2.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold transition">✅ კი, მოგვარდა</button>
+            <button type="button" onclick="sendAdviceFeedback(false)" class="py-2.5 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-extrabold transition">😕 ვერ მოვაგვარე</button>
+          </div>
+        </div>
+        <div id="res-feedback-yes" class="hidden text-center space-y-1">
+          <p class="text-sm font-extrabold text-emerald-800">🎉 შესანიშნავია — პრობლემა თავად მოაგვარეთ!</p>
+          <p class="text-xs text-slate-500 leading-relaxed">მადლობა, რომ გვითხარით — ეს სხვებსაც ეხმარება. თუ ისევ განმეორდა, Fix Me აქ არის.</p>
+        </div>
+        <div id="res-feedback-no" class="hidden text-center space-y-1">
+          <p class="text-sm font-extrabold text-slate-900">არაუშავს — სპეციალისტი დისტანციურად მოგიგვარებთ.</p>
+          <p class="text-xs text-slate-500 leading-relaxed">დააჭირეთ ქვემოთ ღილაკს, ან ზემოთ დაწერეთ პრობლემა უფრო დაწვრილებით და სცადეთ თავიდან.</p>
+        </div>
       </div>
 
       <!-- სპეციალისტის დახმარების გამოძახება -->
@@ -611,6 +627,7 @@
           </div>
           <button type="button" onclick="clearLiveLogs()" class="text-[11px] font-bold text-blue-600 hover:underline">🔄 განახლება</button>
         </div>
+        <div id="admin-feedback-summary" class="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-3 space-y-2"></div>
         <div id="admin-live-list" class="space-y-3"></div>
       </div>
 
@@ -1280,7 +1297,7 @@
       config: null,          // /api/public-დან
       tracker: null,         // აქტიური შეკვეთის სტატუსი სერვერიდან
       submittingOrder: false,
-      admin: { orders: [], queries: [], reviews: [], blacklist: [] }
+      admin: { orders: [], queries: [], reviews: [], blacklist: [], feedback: [] }
     };
 
     function loadFromStorage(key, fallback) {
@@ -1365,6 +1382,7 @@
       updateHeaderStatus();
       renderReviews();
       renderQuickChips();
+      renderHelpedBadge();
     }
 
 
@@ -1630,9 +1648,66 @@
         btn.innerHTML = '<span>🔍 პრობლემის შემოწმება</span>';
       }
 
+      // უკუკავშირისთვის: რა იკითხა და საიდან მოვიდა პასუხი (AI თუ ლოკალური ბაზა)
+      resultObj.query = effectiveQuery;
+      resultObj.source = aiRes ? 'ai' : 'kb';
+      resultObj.feedbackSent = false;
       state.currentDiagnosis = resultObj;
       renderDiagnosisResult(resultObj, ctx);
 
+    }
+
+    // ===== „მოგვარდა თუ არა" — უფასო რჩევის შედეგი =====
+    // მინიმუმ რამდენი „კი, მოგვარდა" უნდა იყოს, რომ მთავარ გვერდზე რიცხვი გამოჩნდეს
+    const HELPED_BADGE_MIN = 5;
+
+    function resetAdviceFeedback() {
+      const ask = document.getElementById('res-feedback-ask');
+      if (!ask) return;
+      ask.classList.remove('hidden');
+      document.getElementById('res-feedback-yes').classList.add('hidden');
+      document.getElementById('res-feedback-no').classList.add('hidden');
+      document.getElementById('res-remote-main-btn').classList.remove('ring-4', 'ring-blue-300');
+    }
+
+    function sendAdviceFeedback(helped) {
+      const diag = state.currentDiagnosis;
+      if (!diag) return;
+      document.getElementById('res-feedback-ask').classList.add('hidden');
+      document.getElementById(helped ? 'res-feedback-yes' : 'res-feedback-no').classList.remove('hidden');
+
+      if (!helped) {
+        // სპეციალისტის ღილაკს გამოვყოფთ, რომ შემდეგი ნაბიჯი თვალსაჩინო იყოს
+        const btn = document.getElementById('res-remote-main-btn');
+        btn.classList.add('ring-4', 'ring-blue-300');
+        btn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+
+      if (diag.feedbackSent) return; // ერთ პასუხზე ერთხელ
+      diag.feedbackSent = true;
+      const ctx = getActiveContext();
+      fetch('/api/public', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'feedback', helped: !!helped, title: diag.title, query: diag.query,
+          brand: ctx.brand, model: ctx.model, source: diag.source
+        }),
+        keepalive: true
+      }).catch(function () {});
+      if (helped && state.config) {
+        state.config.helpedCount = (state.config.helpedCount || 0) + 1;
+        renderHelpedBadge();
+      }
+    }
+
+    function renderHelpedBadge() {
+      const el = document.getElementById('free-helped-badge');
+      if (!el) return;
+      const n = state.config ? (state.config.helpedCount || 0) : 0;
+      if (n < HELPED_BADGE_MIN) { el.classList.add('hidden'); return; }
+      el.textContent = `🙌 ${n} ადამიანმა უფასო რჩევით თავად მოაგვარა პრობლემა`;
+      el.classList.remove('hidden');
     }
 
     function renderDiagnosisResult(res, ctx) {
@@ -1659,6 +1734,8 @@
       } else {
         aiNote.style.display = 'none';
       }
+
+      resetAdviceFeedback();
 
       const priceText = res.priceLabel || '20₾';
       document.getElementById('res-remote-top-btn').textContent = `📲 Remote (${priceText})`;
@@ -2223,6 +2300,7 @@
       state.admin.queries = data.queries || [];
       state.admin.reviews = data.reviews || [];
       state.admin.blacklist = data.blacklist || [];
+      state.admin.feedback = data.feedback || [];
     }
 
     async function refreshAdminData() {
@@ -2515,7 +2593,26 @@
       renderAdminOrders();
     }
 
+    function renderAdminFeedbackSummary() {
+      const box = document.getElementById('admin-feedback-summary');
+      if (!box) return;
+      const fb = state.admin.feedback;
+      if (!fb.length) {
+        box.innerHTML = `<p class="text-[11px] text-slate-500">უფასო რჩევის შედეგი: ჯერ პასუხი არავის გაუცია</p>`;
+        return;
+      }
+      const yes = fb.filter(f => f.helped).length, no = fb.length - yes;
+      const pct = Math.round(yes * 100 / fb.length);
+      const e = escHtml;
+      const failed = fb.filter(f => !f.helped).slice(0, 8).map(f => `
+          <li class="text-[11px] text-slate-700">👎 <b>${e(f.title)}</b>${f.query_text ? ` — „${e(String(f.query_text).slice(0, 90))}“` : ''} <span class="text-slate-400">(${e(f.model || f.brand)}${f.source === 'kb' ? ', ლოკალური ბაზა' : ''})</span></li>`).join('');
+      box.innerHTML = `
+        <p class="text-xs font-extrabold text-emerald-900">🙌 უფასო რჩევამ უშველა: ${yes} • ვერ უშველა: ${no} <span class="font-bold text-emerald-700">(${pct}%, ბოლო ${fb.length} პასუხი)</span></p>
+        ${failed ? `<p class="text-[11px] font-bold text-slate-600">სად ვერ უშველა (გააუმჯობესე ცოდნის ბაზაში):</p><ul class="space-y-1">${failed}</ul>` : ''}`;
+    }
+
     function renderAdminLiveLogs() {
+      renderAdminFeedbackSummary();
       const logs = state.admin.queries;
       const container = document.getElementById('admin-live-list');
       if (!container) return;
@@ -2761,13 +2858,6 @@
       syncDeviceContext();
     }
 
-    function toggleDeviceSettings() {
-      const box = document.getElementById('device-settings');
-      const btn = document.getElementById('btn-toggle-device');
-      if (!box) return;
-      const nowHidden = box.classList.toggle('hidden');
-      if (btn) btn.textContent = nowHidden ? 'შეცვლა' : 'დახურვა';
-    }
 
     function setDeviceMode(mode) {
       state.deviceMode = mode === 'other' ? 'other' : 'this';
@@ -2918,14 +3008,14 @@
         openLangDropdown, filterLangDropdown, selectOtherLang, syncDeviceContext, renderQuickChips,
         quickAsk, clearProblemInput, handlePhotoUpload, removeUploadedPhoto, runDiagnosis,
         openRemoteModal, closeRemoteModal, switchPrepTab, submitRemoteOrder,
-        openVipModal, closeVipModal, submitVipOrder, toggleDeviceSettings, installApp,
+        openVipModal, closeVipModal, submitVipOrder, installApp,
         renderClientTracker, dismissClientTracker, setTrackerStar, submitTrackerReview,
         scrollToReviews, togglePublicReviewForm, setPublicStar, submitPublicReview, renderReviews,
         handleSecretLogoTap, openAdminPinModal, verifyAdminPin, openAdminPanel, closeAdminPanel,
         switchAdminTab, toggleBreakMode, updateBreakReturnTime, setOrderFilter,
         updateOrderStatus, toggleOrderPaid, blacklistOrderPhone,
         saveBankSettings, saveKbCase, editKbCase, deleteKbCase, resetDefaultKb,
-        approveReviewItem, refreshAdminData, refreshTrackerStatus, loadPublicConfig, escHtml
+        approveReviewItem, sendAdviceFeedback, refreshAdminData, refreshTrackerStatus, loadPublicConfig, escHtml
       ];
       const allFunctionsValid = requiredFunctions.every(fn => typeof fn === 'function');
       const samsungMatch = matchLocalKnowledgeBase('რეკლამები მივარდება', { os: 'android', brand: 'Samsung', model: 'Samsung Galaxy A54', langLabel: 'ქართული' });

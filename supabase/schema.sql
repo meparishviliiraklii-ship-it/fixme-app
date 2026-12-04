@@ -75,3 +75,17 @@ alter table queries enable row level security;
 alter table settings enable row level security;
 alter table reviews enable row level security;
 alter table blacklist enable row level security;
+
+-- ===== უფასო რჩევის უკუკავშირი („მოგვარდა თუ არა") =====
+create table if not exists advice_feedback (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  helped boolean not null,
+  title text,
+  query_text text,
+  brand text,
+  model text,
+  source text
+);
+create index if not exists advice_feedback_created_idx on advice_feedback (created_at);
+alter table advice_feedback enable row level security;
