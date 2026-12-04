@@ -138,7 +138,10 @@ module.exports = async (req, res) => {
       const r = await withTimeout(`${API}/models/${aiModel}:generateContent`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
-        body: JSON.stringify(payload)
+        // 2.5 მოდელებზე „ფიქრი“ (thinking) გამორთულია: ნელდება და 12 წამის ლიმიტს ცდება
+        body: JSON.stringify(/^gemini-2\.5/.test(aiModel)
+          ? Object.assign({}, payload, { generationConfig: Object.assign({}, payload.generationConfig, { thinkingConfig: { thinkingBudget: 0 } }) })
+          : payload)
       }, Math.min(PER_CALL_MS, left));
       if (!r.ok) {
         let msg = '';
