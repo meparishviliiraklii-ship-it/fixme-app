@@ -89,3 +89,17 @@ create table if not exists advice_feedback (
 );
 create index if not exists advice_feedback_created_idx on advice_feedback (created_at);
 alter table advice_feedback enable row level security;
+
+-- ===== წვდომა სერვერისთვის =====
+-- Supabase-ის ახალ პროექტებში SQL-ით შექმნილ ცხრილებს API წვდომა ავტომატურად
+-- არ ეძლევა (სერვერი იღებს "db 403"-ს). ვაძლევთ მხოლოდ service_role-ს, არა anon-ს.
+grant select, insert, update, delete
+  on table orders, queries, settings, reviews, blacklist, advice_feedback
+  to service_role;
+grant usage, select on all sequences in schema public to service_role;
+
+-- ===== საჯარო წვდომის დახურვა =====
+-- საიტი ბაზას პირდაპირ არ მიმართავს, მხოლოდ სერვერი (service_role). ამიტომ
+-- საჯარო anon/authenticated როლებს ცხრილებზე წვდომა არ სჭირდებათ.
+revoke all on table orders, queries, settings, reviews, blacklist, advice_feedback
+  from anon, authenticated;

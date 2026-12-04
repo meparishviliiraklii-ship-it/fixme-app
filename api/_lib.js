@@ -96,14 +96,21 @@ const ORDER_CODE_RE = /^(FX|VIP)-[A-Z0-9]{4,12}$/;
 // ===== Supabase =====
 const dbConfigured = () => !!(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_KEY);
 
+// Supabase-ის გასაღების header-ები. ძველი გასაღები (eyJ...) არის JWT და
+// Authorization-შიც იგზავნება; ახალი (sb_secret_...) — მხოლოდ apikey-ში.
+function sbAuthHeaders() {
+  const key = process.env.SUPABASE_SERVICE_KEY || '';
+  return key.startsWith('eyJ') ? { apikey: key, Authorization: `Bearer ${key}` } : { apikey: key };
+}
+
 async function sb(path, opts = {}, timeoutMs = 8000) {
-  const url = process.env.SUPABASE_URL.replace(/\/+$/, ''), key = process.env.SUPABASE_SERVICE_KEY;
+  const url = process.env.SUPABASE_URL.replace(/\/+$/, '');
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), timeoutMs);
   try {
     return await fetch(`${url}/rest/v1/${path}`, {
       ...opts,
-      headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', ...(opts.headers || {}) },
+      headers: { ...sbAuthHeaders(), 'Content-Type': 'application/json', ...(opts.headers || {}) },
       signal: ctl.signal
     });
   } finally { clearTimeout(t); }
@@ -158,5 +165,5 @@ async function sendTelegram(text) {
 module.exports = {
   parseBody, clientIp, rateLimiter, sameSecret, clean, escHtml, phoneKey,
   priceFromLabel, normalizePriceLabel, ALLOWED_PRICE_LABELS, newOrderCode, ORDER_CODE_RE,
-  dbConfigured, sb, sbJson, dbInsert, getSetting, setSetting, sendTelegram
+  dbConfigured, sbAuthHeaders, sb, sbJson, dbInsert, getSetting, setSetting, sendTelegram
 };

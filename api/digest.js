@@ -2,6 +2,7 @@
 // გარემოს ცვლადები: CRON_SECRET (შენ მოიფიქრე გრძელი შემთხვევითი ტექსტი),
 // SUPABASE_URL, SUPABASE_SERVICE_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
 const crypto = require('crypto');
+const { sbAuthHeaders } = require('./_lib');
 
 const same = (a, b) => {
   const ha = crypto.createHash('sha256').update(String(a)).digest();
@@ -10,12 +11,12 @@ const same = (a, b) => {
 };
 
 async function sbGet(path) {
-  const url = process.env.SUPABASE_URL.replace(/\/+$/, ''), key = process.env.SUPABASE_SERVICE_KEY;
+  const url = process.env.SUPABASE_URL.replace(/\/+$/, '');
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), 8000);
   try {
     const r = await fetch(`${url}/rest/v1/${path}`, {
-      headers: { apikey: key, Authorization: `Bearer ${key}` }, signal: ctl.signal
+      headers: sbAuthHeaders(), signal: ctl.signal
     });
     if (!r.ok) throw new Error('db ' + r.status);
     return await r.json();

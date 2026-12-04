@@ -2329,6 +2329,27 @@
       return false;
     }
 
+    // ადმინში შესვლის შეცდომის გასაგები ახსნა
+    function adminErrorText(status, info) {
+      info = info || {};
+      if (status === 401) return 'არასწორი პაროლი';
+      if (status === 429) return 'ძალიან ბევრი მცდელობა, სცადეთ 15 წუთში';
+      if (status === 404) return 'სერვერზე /api/admin ვერ მოიძებნა — გადაამოწმე, რომ ბოლო ვერსია გამოქვეყნდა (Vercel → Deployments)';
+      if (status === 500 && Array.isArray(info.missing) && info.missing.length) {
+        return 'Vercel-ში აკლია ცვლადი: ' + info.missing.join(', ') + '. დაამატე Settings → Environment Variables-ში და გააკეთე Redeploy.';
+      }
+      if (status === 502 && info.error === 'db') {
+        const st = info.dbStatus;
+        if (st === 401) return 'ბაზამ გასაღები არ მიიღო (401): შეამოწმე SUPABASE_SERVICE_KEY — უნდა იყოს service_role, არა anon.';
+        if (st === 403) return 'ბაზამ წვდომა არ მისცა (403): Supabase → SQL Editor-ში ხელახლა გაუშვი supabase/schema.sql (grant ნაწილი) და შეამოწმე, რომ SUPABASE_SERVICE_KEY არის service_role.';
+        if (st === 404 || /does not exist|relation/i.test(info.detail || '')) return 'ბაზაში ცხრილი orders ვერ მოიძებნა: Supabase → SQL Editor-ში გაუშვი supabase/schema.sql.';
+        return 'ბაზის შეცდომა (' + st + '): ' + (info.detail || 'შეამოწმე SUPABASE_URL და schema.sql');
+      }
+      if (status === 502 && info.error === 'db timeout') return 'ბაზა არ პასუხობს: შეამოწმე SUPABASE_URL (Project URL) და რომ Supabase პროექტი პაუზაზე არ არის.';
+      if (status === 502) return 'ბაზასთან კავშირი ვერ მოხერხდა: შეამოწმე SUPABASE_URL' + (info.detail ? ' (' + info.detail + ')' : '');
+      return 'სერვერი ვერ პასუხობს (' + status + '), სცადეთ თავიდან';
+    }
+
     async function verifyAdminPin() {
       const val = (document.getElementById('admin-pin-input').value || '');
       const err = document.getElementById('admin-pin-error');
@@ -2345,9 +2366,9 @@
           return;
         }
         adminKey = '';
-        err.textContent = r.status === 401 ? 'არასწორი პაროლი'
-          : r.status === 429 ? 'ძალიან ბევრი მცდელობა, სცადეთ მოგვიანებით'
-          : 'სერვერი ვერ პასუხობს, სცადეთ თავიდან';
+        let info = {};
+        try { info = await r.json(); } catch (e) {}
+        err.textContent = adminErrorText(r.status, info);
       } catch (e) {
         adminKey = '';
         err.textContent = 'კავშირის შეცდომა';

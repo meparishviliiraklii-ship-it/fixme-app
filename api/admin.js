@@ -51,8 +51,10 @@ module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   const pass = process.env.ADMIN_PASSWORD;
-  if (!pass || !process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_KEY) {
-    return res.status(500).json({ error: 'not configured' });
+  const missing = ['ADMIN_PASSWORD', 'SUPABASE_URL', 'SUPABASE_SERVICE_KEY'].filter(k => !process.env[k]);
+  if (missing.length) {
+    // მხოლოდ ცვლადების სახელები (მნიშვნელობები არა), რომ პრობლემა მარტივად გამოჩნდეს
+    return res.status(500).json({ error: 'not configured', missing });
   }
   const ip = clientIp(req);
   if (fails.blocked(ip)) return res.status(429).json({ error: 'too many attempts' });
@@ -67,8 +69,15 @@ module.exports = async (req, res) => {
   try {
     switch (b.action) {
       case 'list': {
+        // შეკვეთების ცხრილი აუცილებელია: მისი შეცდომა ცალკე ვაჩვენოთ
+        const ordersRes = await sb('orders?select=*&order=created_at.desc&limit=300', { method: 'GET' });
+        if (!ordersRes.ok) {
+          let detail = '';
+          try { const j = await ordersRes.json(); detail = String(j.message || j.hint || j.code || '').slice(0, 200); } catch (e) {}
+          return res.status(502).json({ error: 'db', dbStatus: ordersRes.status, detail });
+        }
         const [orders, queries, reviews, blacklist, feedback] = await Promise.all([
-          sbJson('orders?select=*&order=created_at.desc&limit=300'),
+          ordersRes.json(),
           sbJson('queries?select=created_at,query_text,brand,model,lang,title,price_label,ai_ok,error&order=created_at.desc&limit=40').catch(() => []),
           sbJson('reviews?select=*&order=created_at.desc&limit=200').catch(() => []),
           sbJson('blacklist?select=phone&limit=1000').catch(() => []),
@@ -155,6 +164,7 @@ module.exports = async (req, res) => {
         return res.status(400).json({ error: 'bad action' });
     }
   } catch (e) {
-    return res.status(502).json({ error: 'request failed' });
+    const timeout = e && e.name === 'AbortError';
+    return res.status(502).json({ error: timeout ? 'db timeout' : 'request failed', detail: String((e && e.message) || e).slice(0, 200) });
   }
 };
