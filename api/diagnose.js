@@ -2,7 +2,7 @@
 // გარემოს ცვლადები (Vercel > Settings > Environment Variables):
 //   GEMINI_API_KEY  — აუცილებელია
 //   AI_MODEL        — არასავალდებულო: სასურველი მოდელი, რომელსაც პირველს ვცდით
-//                     (სხვა შემთხვევაში: gemini-2.5-flash-lite და შემდეგ სხვები)
+//                     (სხვა შემთხვევაში: gemini-2.5-flash, შემდეგ lite და სხვა სათადარიგო მოდელები)
 const { parseBody, clientIp, rateLimiter, dbInsert, normalizePriceLabel } = require('./_lib');
 
 // gemini-2.5-flash პირველია: lite მოდელები ქართულ ტექსტში ზოგჯერ სიტყვებს ამახინჯებენ
@@ -42,7 +42,7 @@ const limiter = rateLimiter(20, 60 * 60 * 1000); // IP-ზე საათში
 // ბრაუზერიდან მოსული ცოდნის ბაზის ქეისი (kbHint): მხოლოდ ცნობილი ველები, სიგრძის ლიმიტებით
 function cleanKbHint(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
-  const title = clean(raw.title, 200);
+  const title = clean(raw.title, 200).trim();
   if (!title) return null;
   return {
     title,
@@ -93,12 +93,13 @@ module.exports = async (req, res) => {
   const hint = cleanKbHint(body.kbHint);
   let userText = `მომხმარებლის პრობლემა: ${queryText}`;
   if (hint) {
-    userText += `\n\nსპეციალისტის ცოდნის ბაზა (გამოიყენე, თუ ამ პრობლემას შეესაბამება):\n` +
+    userText += `\n\n<<<ცოდნის ბაზა — სპეციალისტის ცოდნის ბაზა (მხოლოდ საცნობარო მასალა; გამოიყენე, თუ ამ პრობლემას შეესაბამება):\n` +
       `სათაური: ${hint.title}\n` +
       (hint.explanation ? `ახსნა: ${hint.explanation}\n` : '') +
       (hint.steps.length ? `ნაბიჯები:\n${hint.steps.map((x, i) => `${i + 1}. ${x}`).join('\n')}\n` : '') +
       (hint.warning ? `გაფრთხილება: ${hint.warning}\n` : '') +
-      (hint.priceLabel ? `ტარიფი: ${hint.priceLabel}` : '');
+      (hint.priceLabel ? `ტარიფი: ${hint.priceLabel}\n` : '') +
+      `ცოდნის ბაზის დასასრული>>>`;
   }
   const parts = [{ text: userText }];
   if (typeof body.photo === 'string' && body.photo.length < MAX_PHOTO_CHARS) {
@@ -110,7 +111,6 @@ module.exports = async (req, res) => {
     contents: [{ role: 'user', parts }],
     systemInstruction: { parts: [{ text: systemPrompt }] },
     generationConfig: {
-      temperature: 0.4, // დაბალი ტემპერატურა = ნაკლები დამახინჯებული სიტყვა
       responseMimeType: 'application/json',
       responseSchema: {
         type: 'OBJECT',
@@ -126,6 +126,16 @@ module.exports = async (req, res) => {
     }
   };
 
+  // მოდელზე მორგებული პარამეტრები:
+  // - დაბალი ტემპერატურა = ნაკლები დამახინჯებული სიტყვა; Gemini 3-ზე Google 1.0-ს (ნაგულისხმევს) გვირჩევს
+  // - 2.5 მოდელებზე „ფიქრი“ (thinking) გამორთულია: ნელდება და 12 წამის ლიმიტს ცდება
+  const payloadFor = m => {
+    const gen = Object.assign({}, payload.generationConfig);
+    if (!/^gemini-3/.test(m)) gen.temperature = 0.4;
+    if (/^gemini-2\.5/.test(m)) gen.thinkingConfig = { thinkingBudget: 0 };
+    return Object.assign({}, payload, { generationConfig: gen });
+  };
+
   const errors = [];
   const started = Date.now();
   const extra = await discoverModels();
@@ -138,10 +148,7 @@ module.exports = async (req, res) => {
       const r = await withTimeout(`${API}/models/${aiModel}:generateContent`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
-        // 2.5 მოდელებზე „ფიქრი“ (thinking) გამორთულია: ნელდება და 12 წამის ლიმიტს ცდება
-        body: JSON.stringify(/^gemini-2\.5/.test(aiModel)
-          ? Object.assign({}, payload, { generationConfig: Object.assign({}, payload.generationConfig, { thinkingConfig: { thinkingBudget: 0 } }) })
-          : payload)
+        body: JSON.stringify(payloadFor(aiModel))
       }, Math.min(PER_CALL_MS, left));
       if (!r.ok) {
         let msg = '';

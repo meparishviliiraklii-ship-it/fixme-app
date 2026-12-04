@@ -1105,7 +1105,7 @@
         priceLabel: '20₾',
         usageCount: 12,
         keywords: ['ნელა იტენება', 'იტენება', 'დატენვა', 'დამტენი', 'იმუხტება', 'slow charging', 'fast charging'],
-        title: 'ტელეფონი ნელა იტენება',
+        title: 'ტელეფონი ნელა ან საერთოდ არ იტენება',
         explanation: 'ყველაზე ხშირი მიზეზი გადახურებაა: როცა ტელეფონი დატენვისას ცხელდება (მაგ. ვიდეოს ყურებისას ან თამაშისას), ის თავს იცავს და დატენვას განზრახ ანელებს. სხვა მიზეზებია გამორთული სწრაფი დატენვა, სუსტი კაბელი ან დამტენი და მტვერი დამტენის ბუდეში.',
         steps: [
           'დატენვისას ნუ უყურებთ ვიდეოს და ნუ თამაშობთ — ასე ტელეფონი ნაკლებად ცხელდება და დატენვას აღარ ანელებს.',
@@ -1114,21 +1114,21 @@
           'ფრთხილად გაწმინდეთ დამტენის ბუდე ხის კბილის ჩხირით (არა ლითონით) — მტვერი ხელს უშლის კაბელის ბოლომდე შესვლას.',
           'დატენვისას დაწიეთ ეკრანის სიკაშკაშე და დახურეთ ფონური აპები — ეკრანი ყველაზე მეტ ენერგიას ხარჯავს.'
         ],
-        title_samsung: 'Samsung ნელა იტენება',
+        title_samsung: 'Samsung ნელა ან საერთოდ არ იტენება',
         steps_samsung: [
           'დატენვისას ნუ უყურებთ ვიდეოს და ნუ თამაშობთ — Samsung გადახურებისას დატენვას განზრახ ანელებს.',
           'Settings-ის ძიებაში ჩაწერეთ „Fast charging“ და ჩართეთ (თუ გაქვთ, Super fast charging-იც) — ჩვეულებრივ ის არის Settings > Battery > Charging settings-ში (ძველ ვერსიებზე: Battery and device care > Battery > More battery settings). ასე დატენვა საგრძნობლად აჩქარდება.',
           'შეამოწმეთ, რომ ჩაკეტილ ეკრანზე წერია „Fast charging“ ან „Super fast charging“; თუ მხოლოდ „Charging“ წერია, სცადეთ სხვა ორიგინალი კაბელი და 25W დამტენი.',
           'ფრთხილად გაწმინდეთ დამტენის ბუდე ხის კბილის ჩხირით (არა ლითონით) — მტვერი ხელს უშლის კაბელის ბოლომდე შესვლას.'
         ],
-        title_iphone: 'iPhone ნელა იტენება',
+        title_iphone: 'iPhone ნელა ან საერთოდ არ იტენება',
         steps_iphone: [
           'დატენვისას ნუ უყურებთ ვიდეოს და ნუ თამაშობთ — iPhone გადახურებისას დატენვას 80%-ზე აჩერებს ან ანელებს.',
           'შედით Settings > Battery > Charging (ან Battery Health & Charging) — თუ ჩართულია Optimized Battery Charging ან 80% Limit, iPhone ბოლო პროცენტებს განზრახ ნელა ან მოგვიანებით ტენის. ეს ბატარეას უფრთხილდება და შეგიძლიათ დროებით გამორთოთ.',
           'სწრაფი დატენვისთვის გამოიყენეთ 20W ან უფრო ძლიერი USB-C დამტენი და ორიგინალი (ან MFi სერტიფიცირებული) კაბელი.',
           'ფრთხილად გაწმინდეთ დამტენის ბუდე ხის კბილის ჩხირით (არა ლითონით) — მტვერი ხელს უშლის კაბელის ბოლომდე შესვლას.'
         ],
-        title_xiaomi: 'Xiaomi / Redmi ნელა იტენება',
+        title_xiaomi: 'Xiaomi / Redmi ნელა ან საერთოდ არ იტენება',
         steps_xiaomi: [
           'დატენვისას ნუ უყურებთ ვიდეოს და ნუ თამაშობთ — Xiaomi გადახურებისას დატენვას განზრახ ანელებს.',
           'შედით Settings > Battery (MIUI-ზე: Battery & performance) და შეამოწმეთ, რომ ჩართული არ არის Battery saver; Settings-ის ძიებაში ჩაწერეთ „charging“ და ჩართეთ სწრაფი დატენვის პარამეტრი, თუ ტელეფონს აქვს.',
@@ -3230,19 +3230,23 @@
       return '';
     }
 
-    function getTitleForContext(item, ctx) {
+    // ბრენდის ვარიანტი; ძველ ქეისებში iPhone-ის ველები *_ios სახელითაა შენახული
+    function brandField(item, field, ctx) {
       const k = brandKey(ctx);
-      return (k && item['title_' + k]) || item.title || '';
+      if (!k) return undefined;
+      return item[field + '_' + k] || (k === 'iphone' ? item[field + '_ios'] : undefined);
+    }
+
+    function getTitleForContext(item, ctx) {
+      return brandField(item, 'title', ctx) || item.title || '';
     }
 
     function getExplanationForContext(item, ctx) {
-      const k = brandKey(ctx);
-      return (k && item['explanation_' + k]) || item.explanation || '';
+      return brandField(item, 'explanation', ctx) || item.explanation || '';
     }
 
     function getStepsForContext(item, ctx) {
-      const k = brandKey(ctx);
-      const s = (k && item['steps_' + k]) || item.steps || [];
+      const s = brandField(item, 'steps', ctx) || item.steps || [];
       return Array.isArray(s) ? s : [];
     }
 
