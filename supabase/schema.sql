@@ -103,3 +103,6 @@ grant usage, select on all sequences in schema public to service_role;
 -- საჯარო anon/authenticated როლებს ცხრილებზე წვდომა არ სჭირდებათ.
 revoke all on table orders, queries, settings, reviews, blacklist, advice_feedback
   from anon, authenticated;
+
+-- რომელმა Gemini მოდელმა უპასუხა (ხარისხის პრობლემების გასარკვევად)
+alter table queries add column if not exists ai_model text;

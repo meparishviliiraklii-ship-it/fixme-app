@@ -5,7 +5,9 @@
 //                     (სხვა შემთხვევაში: gemini-2.5-flash-lite და შემდეგ სხვები)
 const { parseBody, clientIp, rateLimiter, dbInsert, normalizePriceLabel } = require('./_lib');
 
-const BASE_MODELS = [process.env.AI_MODEL, 'gemini-2.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-3-flash-preview'].filter(Boolean);
+// gemini-2.5-flash პირველია: lite მოდელები ქართულ ტექსტში ზოგჯერ სიტყვებს ამახინჯებენ
+// (მაგ. „კაბელიზიზიანებაზე“). lite რჩება სათადარიგოდ.
+const BASE_MODELS = [process.env.AI_MODEL, 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-3-flash-preview'].filter(Boolean);
 const API = 'https://generativelanguage.googleapis.com/v1beta';
 // vercel.json-ში maxDuration = 30 წამი. ყველაფერი (მოდელების ძებნა + მცდელობები) უნდა მოთავსდეს
 // 25 წამში, რომ Vercel-მა ფუნქცია შუაში არ გაწყვიტოს.
@@ -58,7 +60,8 @@ module.exports = async (req, res) => {
   const systemPrompt = `შენ ხარ Fix Me-ის პროფესიონალი სმარტფონების ტექნიკური ასისტენტი საქართველოში.
 მომხმარებლის მოწყობილობა: ბრენდი = "${brand}", მოდელი = "${phoneModel}", სისტემა = "${os === 'ios' ? 'iOS / iPhone' : 'Android'}", მენიუს ენა = "${langLabel}".
 მკაცრი წესები:
-1. უპასუხე გამართული ქართული ენით, მოკლედ, გასაგებად და პრაქტიკულად. არასდროს გამოიყენო სიტყვა „უბრალოდ“.
+1. უპასუხე გამართული ქართული ენით, მოკლედ, გასაგებად და პრაქტიკულად — ისე, როგორც მეგობარ ადამიანს აუხსნიდი. არასდროს გამოიყენო სიტყვა „უბრალოდ“.
+   დაიცავი ქართული ორთოგრაფია: სიტყვები ცალ-ცალკე და სწორად დაწერე (მაგ. „კაბელის დაზიანებაზე“, არა შერწყმული ან დამახინჯებული ფორმა). დაბრუნებამდე გადაამოწმე ყოველი სიტყვა.
 2. მიეცი ინსტრუქცია მხოლოდ მითითებული ბრენდისა და სისტემის (${brand} / ${os}) მენიუს გზებით (არ ახსენო სხვა ბრენდები!). მენიუს პუნქტები დაწერე იმ ენაზე, რა ენაც აქვს მომხმარებელს მითითებული (${langLabel}), ან ინგლისურად ქართული განმარტებით.
 3. განსაზღვრე სერვისის ტარიფი:
    - "20₾" (სტანდარტული პარამეტრების გამართვა, რეკლამები, ვიბრაცია, ფონტი, eSIM, Play Store)
@@ -78,6 +81,7 @@ module.exports = async (req, res) => {
     contents: [{ role: 'user', parts }],
     systemInstruction: { parts: [{ text: systemPrompt }] },
     generationConfig: {
+      temperature: 0.4, // დაბალი ტემპერატურა = ნაკლები დამახინჯებული სიტყვა
       responseMimeType: 'application/json',
       responseSchema: {
         type: 'OBJECT',
@@ -125,7 +129,7 @@ module.exports = async (req, res) => {
       // ტარიფი მხოლოდ დაშვებული სიიდან (AI-მ შეიძლება სხვა ტექსტი დააბრუნოს)
       parsed.priceLabel = normalizePriceLabel(parsed.priceLabel);
       parsed.steps = parsed.steps.slice(0, 12).map(x => String(x).slice(0, 600));
-      await dbInsert('queries', { query_text: queryText, brand, model: phoneModel, os, lang: langLabel, ai_ok: true, title: clean(parsed.title, 200), price_label: parsed.priceLabel });
+      await dbInsert('queries', { query_text: queryText, brand, model: phoneModel, os, lang: langLabel, ai_ok: true, ai_model: aiModel, title: clean(parsed.title, 200), price_label: parsed.priceLabel });
       return res.status(200).json(parsed);
     } catch (e) {
       errors.push(`${aiModel}: ${String(e.message || e)}`.slice(0, 110));
