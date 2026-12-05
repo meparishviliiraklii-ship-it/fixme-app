@@ -3108,7 +3108,7 @@
       if (waWin) waWin.location.href = url; else window.open(url, '_blank');
     }
 
-    // კვირის ბიზნეს-ანგარიში Telegram-ში (ჩვეულებრივ ორშაბათობით თავად მოდის)
+    // კვირის ბიზნეს-ანგარიში Telegram-ში (ჩვეულებრივ კვირაობით 23:00-ზე თავად მოდის)
     async function sendWeeklyNow() {
       showToast('ანგარიში მზადდება...');
       await adminAction({ action: 'weeklyReport' }, '📊 კვირის ანგარიში გაიგზავნა Telegram-ში');

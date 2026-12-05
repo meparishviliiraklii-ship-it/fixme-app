@@ -1,6 +1,6 @@
 // ყოველკვირეული ბიზნეს-ანგარიში Telegram-ში.
 // ციფრებს მხოლოდ კოდი ითვლის; Gemini წერს მხოლოდ 3 რჩევას. რჩევების ჩავარდნა ანგარიშს არ აჩერებს.
-// იძახებს: api/digest.js (ორშაბათობით) და api/admin.js (action: weeklyReport).
+// იძახებს: api/digest.js (კვირაობით 23:00-ზე) და api/admin.js (action: weeklyReport).
 const { sbJson, sendTelegram, escHtml } = require('./_lib');
 
 const DAY = 86400e3;
