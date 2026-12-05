@@ -86,10 +86,11 @@ module.exports = async (req, res) => {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ chat_id: chat, text, parse_mode: 'HTML', disable_web_page_preview: true })
     });
-    if (!r.ok) return res.status(502).json({ error: 'telegram ' + r.status });
-    // ორშაბათობით (ცრონი 05:00 UTC = 09:00 თბილისი) დამატებით — კვირის ანგარიში
+    // ორშაბათობით (ცრონი 05:00 UTC = 09:00 თბილისი) დამატებით — კვირის ანგარიში.
+    // იგზავნება დღიურის შედეგისგან დამოუკიდებლად: ცრონი თავიდან არ ცდის, ამიტომ კვირის ანგარიში არ უნდა დაიკარგოს.
     let weekly = false;
     if (new Date(now).getUTCDay() === 1) weekly = await sendWeeklyReport(now).catch(() => false);
+    if (!r.ok) return res.status(502).json({ error: 'telegram ' + r.status, weekly });
     return res.status(200).json({ ok: true, weekly });
   } catch (e) {
     return res.status(502).json({ error: 'failed' });
