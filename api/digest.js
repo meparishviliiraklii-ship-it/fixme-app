@@ -3,6 +3,7 @@
 // SUPABASE_URL, SUPABASE_SERVICE_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
 const crypto = require('crypto');
 const { sbAuthHeaders } = require('./_lib');
+const { sendWeeklyReport } = require('./_weekly');
 
 const same = (a, b) => {
   const ha = crypto.createHash('sha256').update(String(a)).digest();
@@ -86,7 +87,10 @@ module.exports = async (req, res) => {
       body: JSON.stringify({ chat_id: chat, text, parse_mode: 'HTML', disable_web_page_preview: true })
     });
     if (!r.ok) return res.status(502).json({ error: 'telegram ' + r.status });
-    return res.status(200).json({ ok: true });
+    // ორშაბათობით (ცრონი 05:00 UTC = 09:00 თბილისი) დამატებით — კვირის ანგარიში
+    let weekly = false;
+    if (new Date(now).getUTCDay() === 1) weekly = await sendWeeklyReport(now).catch(() => false);
+    return res.status(200).json({ ok: true, weekly });
   } catch (e) {
     return res.status(502).json({ error: 'failed' });
   }

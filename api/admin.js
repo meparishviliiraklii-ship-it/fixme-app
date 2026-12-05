@@ -6,6 +6,8 @@ const {
   sb, sbJson, setSetting
 } = require('./_lib');
 
+const { sendWeeklyReport } = require('./_weekly');
+
 const fails = rateLimiter(8, 15 * 60 * 1000);
 // awaiting_payment = ფასი დადასტურდა, ველით გადახდას; cancelled = გაუქმდა (არ ითვლება არც რიგში, არც მოგვარებულად)
 const STATUSES = ['new', 'queued', 'in_progress', 'awaiting_payment', 'completed', 'cancelled'];
@@ -109,6 +111,11 @@ module.exports = async (req, res) => {
           method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(patch)
         }));
         return ok(res);
+      }
+
+      case 'weeklyReport': {
+        const sent = await sendWeeklyReport();
+        return sent ? ok(res) : res.status(502).json({ error: 'telegram failed' });
       }
 
       case 'setStatus': {

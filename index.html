@@ -898,6 +898,7 @@
             </div>
           </div>
           <span id="admin-queue-summary" class="text-[11px] font-bold text-slate-600">რიგში: 0</span>
+          <button type="button" id="btn-weekly-report" onclick="sendWeeklyNow()" class="text-[11px] font-bold text-blue-700 hover:underline">📊 კვირის ანგარიში ახლავე</button>
         </div>
 
         <div class="grid grid-cols-4 gap-2 text-center">
@@ -3107,6 +3108,12 @@
       if (waWin) waWin.location.href = url; else window.open(url, '_blank');
     }
 
+    // კვირის ბიზნეს-ანგარიში Telegram-ში (ჩვეულებრივ ორშაბათობით თავად მოდის)
+    async function sendWeeklyNow() {
+      showToast('ანგარიში მზადდება...');
+      await adminAction({ action: 'weeklyReport' }, '📊 კვირის ანგარიში გაიგზავნა Telegram-ში');
+    }
+
     async function cancelOrder(orderId) {
       const o = state.admin.orders.find(x => x.id === orderId);
       if (!o) return;
@@ -3564,7 +3571,7 @@
         scrollToReviews, togglePublicReviewForm, setPublicStar, submitPublicReview, renderReviews,
         handleSecretLogoTap, openAdminPinModal, verifyAdminPin, openAdminPanel, closeAdminPanel,
         switchAdminTab, toggleBreakMode, updateBreakReturnTime, setOrderFilter,
-        updateOrderStatus, toggleOrderPaid, requestPayment, cancelOrder, blacklistOrderPhone,
+        updateOrderStatus, toggleOrderPaid, requestPayment, cancelOrder, sendWeeklyNow, blacklistOrderPhone,
         saveBankSettings, saveKbCase, editKbCase, deleteKbCase, resetDefaultKb,
         approveReviewItem, sendAdviceFeedback, refreshAdminData, refreshTrackerStatus, loadPublicConfig, escHtml
       ];
