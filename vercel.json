@@ -1,9 +1,9 @@
 {
   "functions": {
     "api/diagnose.js": { "maxDuration": 30 },
-    "api/digest.js": { "maxDuration": 20 },
+    "api/digest.js": { "maxDuration": 30 },
     "api/order.js": { "maxDuration": 15 },
-    "api/admin.js": { "maxDuration": 15 },
+    "api/admin.js": { "maxDuration": 30 },
     "api/public.js": { "maxDuration": 15 }
   },
   "crons": [

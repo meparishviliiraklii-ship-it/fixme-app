@@ -3,6 +3,7 @@
 // SUPABASE_URL, SUPABASE_SERVICE_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
 const crypto = require('crypto');
 const { sbAuthHeaders } = require('./_lib');
+const { sendWeeklyReport } = require('./_weekly');
 
 const same = (a, b) => {
   const ha = crypto.createHash('sha256').update(String(a)).digest();
@@ -26,7 +27,8 @@ async function sbGet(path) {
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const money = rows => rows.filter(o => o.paid).reduce((s, o) => s + (Number(o.price) || 0), 0);
 
-function buildMessage(queries24, queries7, orders24, orders7, openOrders, fb24 = [], fb7 = []) {
+function buildMessage(queries24, queries7, orders24, orders7, openOrders, fb24 = [], fb7 = [], cancelled24) {
+  const cancelled = cancelled24 !== undefined ? cancelled24 : orders24.filter(o => o.status === 'cancelled').length;
   const fail24 = queries24.filter(q => q.ai_ok === false).length;
   const counts = {};
   queries24.forEach(q => { if (q.title) counts[q.title] = (counts[q.title] || 0) + 1; });
@@ -39,6 +41,7 @@ function buildMessage(queries24, queries7, orders24, orders7, openOrders, fb24 =
   m += `📥 ახალი შეკვეთები: <b>${orders24.length}</b>\n`;
   m += `💰 გადახდილი (24სთ-ის შეკვეთებიდან): <b>${money(orders24)}₾</b>\n`;
   m += `⏳ ღია შეკვეთები სულ: <b>${openOrders}</b>\n`;
+  if (cancelled) m += `❌ გაუქმებული (24სთ): <b>${cancelled}</b>\n`;
   const yes24 = fb24.filter(f => f.helped).length, no24 = fb24.length - yes24;
   if (fb24.length) m += `🙌 უფასო რჩევამ უშველა: <b>${yes24}</b> • ვერ უშველა: <b>${no24}</b>\n`;
   const notHelped = {};
@@ -70,7 +73,7 @@ module.exports = async (req, res) => {
     const [q7, o7, open, f7] = await Promise.all([
       sbGet(`queries?select=title,ai_ok,query_text,created_at&created_at=gte.${encodeURIComponent(d7)}&order=created_at.desc&limit=2000`),
       sbGet(`orders?select=order_code,price,paid,status,created_at&created_at=gte.${encodeURIComponent(d7)}&order=created_at.desc&limit=1000`),
-      sbGet(`orders?select=order_code&status=in.(new,queued,in_progress)&limit=1000`),
+      sbGet(`orders?select=order_code&status=in.(new,queued,in_progress,awaiting_payment)&limit=1000`),
       sbGet(`advice_feedback?select=helped,title,created_at&created_at=gte.${encodeURIComponent(d7)}&limit=2000`).catch(() => [])
     ]);
     // თარიღებს რიცხვებად ვადარებთ (ტექსტური შედარება სხვადასხვა ფორმატზე ცდება)
@@ -83,8 +86,12 @@ module.exports = async (req, res) => {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ chat_id: chat, text, parse_mode: 'HTML', disable_web_page_preview: true })
     });
-    if (!r.ok) return res.status(502).json({ error: 'telegram ' + r.status });
-    return res.status(200).json({ ok: true });
+    // ორშაბათობით (ცრონი 05:00 UTC = 09:00 თბილისი) დამატებით — კვირის ანგარიში.
+    // იგზავნება დღიურის შედეგისგან დამოუკიდებლად: ცრონი თავიდან არ ცდის, ამიტომ კვირის ანგარიში არ უნდა დაიკარგოს.
+    let weekly = false;
+    if (new Date(now).getUTCDay() === 1) weekly = await sendWeeklyReport(now).catch(() => false);
+    if (!r.ok) return res.status(502).json({ error: 'telegram ' + r.status, weekly });
+    return res.status(200).json({ ok: true, weekly });
   } catch (e) {
     return res.status(502).json({ error: 'failed' });
   }

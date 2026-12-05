@@ -6,8 +6,11 @@ const {
   sb, sbJson, setSetting
 } = require('./_lib');
 
+const { sendWeeklyReport } = require('./_weekly');
+
 const fails = rateLimiter(8, 15 * 60 * 1000);
-const STATUSES = ['new', 'queued', 'in_progress', 'completed'];
+// awaiting_payment = ფასი დადასტურდა, ველით გადახდას; cancelled = გაუქმდა (არ ითვლება არც რიგში, არც მოგვარებულად)
+const STATUSES = ['new', 'queued', 'in_progress', 'awaiting_payment', 'completed', 'cancelled'];
 const MAX_KB_BYTES = 300 * 1024;
 
 const ok = (res, extra) => res.status(200).json(Object.assign({ ok: true }, extra || {}));
@@ -95,11 +98,24 @@ module.exports = async (req, res) => {
           patch.status = b.status;
         }
         if (b.paid !== undefined) patch.paid = !!b.paid;
+        if (b.price !== undefined) {
+          // ფასს ადმინი ადასტურებს დიაგნოზის შემდეგ; გადახდის შემდეგ აღარ იცვლება
+          if (!Number.isInteger(b.price) || b.price < 1 || b.price > 1000) return res.status(400).json({ error: 'bad price' });
+          const cur = await sbJson(`orders?select=paid&order_code=eq.${encodeURIComponent(code)}&limit=1`);
+          if (cur.length && cur[0].paid) return res.status(409).json({ error: 'already paid' });
+          patch.price = b.price;
+          patch.price_label = `${b.price}₾`;
+        }
         if (!Object.keys(patch).length) return res.status(400).json({ error: 'nothing to update' });
         await must(await sb(`orders?order_code=eq.${encodeURIComponent(code)}`, {
           method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(patch)
         }));
         return ok(res);
+      }
+
+      case 'weeklyReport': {
+        const sent = await sendWeeklyReport();
+        return sent ? ok(res) : res.status(502).json({ error: 'telegram failed' });
       }
 
       case 'setStatus': {

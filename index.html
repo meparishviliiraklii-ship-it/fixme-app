@@ -140,7 +140,7 @@
     "name": "რა ღირს მომსახურება?",
     "acceptedAnswer": {
      "@type": "Answer",
-     "text": "რჩევა და ინსტრუქცია უფასოა. სპეციალისტის დისტანციური ჩართვა 20₾-დან იწყება: სტანდარტული პარამეტრები 20₾, პაროლის აღდგენა 35₾, მონაცემების გადატანა 50₾, USB კაბელით რთული შემთხვევები 50₾-70₾. ფასს პრობლემის აღწერისთანავე ხედავთ."
+     "text": "რჩევა და ინსტრუქცია უფასოა. სპეციალისტის დისტანციური ჩართვა 20₾-დან იწყება: სტანდარტული პარამეტრები 20₾, პაროლის აღდგენა 35₾, მონაცემების გადატანა 50₾, USB კაბელით რთული შემთხვევები 50₾-70₾. საწყის ფასს პრობლემის აღწერისთანავე ხედავთ, საბოლოო ფასს კი სპეციალისტი დიაგნოზის შემდეგ დაგიდასტურებთ."
     }
    },
    {
@@ -148,7 +148,7 @@
     "name": "როდის ვიხდი?",
     "acceptedAnswer": {
      "@type": "Answer",
-     "text": "გადახდა ხდება შედეგის ნახვის შემდეგ — TBC ან საქართველოს ბანკის ანგარიშზე გადარიცხვით."
+     "text": "ჯერ სპეციალისტი დისტანციურად ჩაგერთვებათ, ნახავს პრობლემას და დაგიდასტურებთ ფასს. გადახდა ხდება ამის შემდეგ, შეკეთების დაწყებამდე — TBC ან საქართველოს ბანკის ანგარიშზე გადარიცხვით. თუ პრობლემა ვერ მოგვარდა, თანხა სრულად დაგიბრუნდებათ."
     }
    },
    {
@@ -314,6 +314,12 @@
       <p id="tracker-sub-message" class="text-xs text-slate-600 mt-1">
         მოწყობილობა: <span id="tracker-device" class="font-semibold"></span> • ტარიფი: <span id="tracker-price" class="font-bold text-blue-700"></span>
       </p>
+
+      <!-- გადახდის მოთხოვნა: ჩანს მხოლოდ awaiting_payment-ზე -->
+      <div id="tracker-pay-box" class="hidden mt-3 pt-3 border-t border-slate-200 space-y-1.5 text-xs">
+        <p class="font-extrabold text-slate-800">💳 გადახდის რეკვიზიტები</p>
+        <div id="tracker-iban-list" class="space-y-1.5"></div>
+      </div>
 
       <!-- სესიის დასრულების შემდეგ სწრაფი შეფასების ფორმა -->
       <div id="tracker-review-box" class="hidden mt-3 pt-3 border-t border-slate-200">
@@ -602,14 +608,14 @@
             <h3>რა ღირს მომსახურება?</h3>
             <span class="text-slate-400 transition group-open:rotate-45 text-lg leading-none" aria-hidden="true">+</span>
           </summary>
-          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mt-2">რჩევა და ინსტრუქცია უფასოა. სპეციალისტის დისტანციური ჩართვა 20₾-დან იწყება: სტანდარტული პარამეტრები 20₾, პაროლის აღდგენა 35₾, მონაცემების გადატანა 50₾, USB კაბელით რთული შემთხვევები 50₾-70₾. ფასს პრობლემის აღწერისთანავე ხედავთ.</p>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mt-2">რჩევა და ინსტრუქცია უფასოა. სპეციალისტის დისტანციური ჩართვა 20₾-დან იწყება: სტანდარტული პარამეტრები 20₾, პაროლის აღდგენა 35₾, მონაცემების გადატანა 50₾, USB კაბელით რთული შემთხვევები 50₾-70₾. საწყის ფასს პრობლემის აღწერისთანავე ხედავთ, საბოლოო ფასს კი სპეციალისტი დიაგნოზის შემდეგ დაგიდასტურებთ.</p>
         </details>
         <details class="group rounded-2xl border border-slate-200 bg-white px-3.5 py-3">
           <summary class="cursor-pointer list-none flex items-center justify-between gap-2 text-sm font-extrabold text-slate-900">
             <h3>როდის ვიხდი?</h3>
             <span class="text-slate-400 transition group-open:rotate-45 text-lg leading-none" aria-hidden="true">+</span>
           </summary>
-          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mt-2">გადახდა ხდება შედეგის ნახვის შემდეგ — TBC ან საქართველოს ბანკის ანგარიშზე გადარიცხვით.</p>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mt-2">ჯერ სპეციალისტი დისტანციურად ჩაგერთვებათ, ნახავს პრობლემას და დაგიდასტურებთ ფასს. გადახდა ხდება ამის შემდეგ, შეკეთების დაწყებამდე — TBC ან საქართველოს ბანკის ანგარიშზე გადარიცხვით. თუ პრობლემა ვერ მოგვარდა, თანხა სრულად დაგიბრუნდებათ.</p>
         </details>
         <details class="group rounded-2xl border border-slate-200 bg-white px-3.5 py-3">
           <summary class="cursor-pointer list-none flex items-center justify-between gap-2 text-sm font-extrabold text-slate-900">
@@ -760,19 +766,18 @@
         </div>
       </div>
 
-      <!-- საბანკო რეკვიზიტები -->
-      <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-extrabold text-slate-800">💳 საბანკო რეკვიზიტები (IBAN)</span>
-          <span class="text-[10px] font-semibold text-slate-500">გადახდა შედეგის ნახვისას</span>
-        </div>
-        <div id="client-iban-list" class="space-y-1.5 text-xs"></div>
+      <!-- როგორ ხდება გადახდა (IBAN-ები ჩანს მხოლოდ ფასის დადასტურების შემდეგ) -->
+      <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-1.5 text-xs text-slate-700 leading-relaxed">
+        <p class="font-extrabold text-slate-900">💳 როგორ ხდება გადახდა</p>
+        <p>1️⃣ დატოვეთ განაცხადი — ეს უფასოა.</p>
+        <p>2️⃣ სპეციალისტი ჩაგერთვებათ, ნახავს პრობლემას (დიაგნოზი) და დაგიდასტურებთ ფასს.</p>
+        <p>3️⃣ გადაიხდით და სპეციალისტი მოაგვარებს. თუ ვერ მოაგვარა, თანხა სრულად დაგიბრუნდებათ.</p>
       </div>
 
       <!-- უსაფრთხოებისა და 7-დღიანი თანხის დაბრუნების გარანტია -->
       <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200 p-3 space-y-1.5 text-[11px] text-emerald-950 leading-relaxed">
         <p class="font-extrabold text-emerald-900">🛡️ უსაფრთხოებისა და თანხის დაბრუნების გარანტია:</p>
-        <p>• <b>სპეციალისტის დახმარება:</b> საქმეს ასრულებს რეალური სპეციალისტი ოფიციალური საბანკო ანგარიშით. გადახდა ხდება AnyDesk-ით ჩართვისა და პრობლემის დადგენის შემდეგ, საბოლოო დადასტურებამდე.</p>
+        <p>• <b>სპეციალისტის დახმარება:</b> საქმეს ასრულებს რეალური სპეციალისტი ოფიციალური საბანკო ანგარიშით. გადახდა ხდება დიაგნოზისა და ფასის დადასტურების შემდეგ, შეკეთების დაწყებამდე.</p>
         <p>• <b>100%-იანი კონტროლი და კონფიდენციალურობა:</b> შემოსვლა ხდება მხოლოდ თქვენი თანხმობით (<b>Accept</b>), ეკრანზე ხედავთ ყველა მოქმედებას, ნებისმიერ წამს შეგიძლიათ გაწყვიტოთ კავშირი (<b>Disconnect</b>), ხოლო საბანკო აპლიკაციებსა და პაროლებზე სისტემა ავტომატურად აშავებს ეკრანს.</p>
         <p>• <b>7-დღიანი გარანტია:</b> თუ იგივე პროგრამული პრობლემა განმეორდა 7 დღეში — ვასწორებთ უფასოდ; თუ პრობლემა ვერ მოგვარდა — თანხა 100%-ით გიბრუნდებათ.</p>
       </div>
@@ -893,6 +898,7 @@
             </div>
           </div>
           <span id="admin-queue-summary" class="text-[11px] font-bold text-slate-600">რიგში: 0</span>
+          <button type="button" id="btn-weekly-report" onclick="sendWeeklyNow()" class="text-[11px] font-bold text-blue-700 hover:underline">📊 კვირის ანგარიში ახლავე</button>
         </div>
 
         <div class="grid grid-cols-4 gap-2 text-center">
@@ -2226,7 +2232,7 @@
       if (bank.tbc) rows.push(card(bank.tbc, 'TBC ბანკი', 'text-blue-700', 'bg-blue-50 text-blue-700 hover:bg-blue-100'));
       if (bank.bog) rows.push(card(bank.bog, 'საქართველოს ბანკი', 'text-orange-600', 'bg-orange-50 text-orange-700 hover:bg-orange-100'));
       if (!bank.tbc && !bank.bog) {
-        rows.push(`<p class="text-[11px] text-slate-500">ანგარიშის ნომერი მოგეწოდებათ სპეციალისტთან ჩართვისას (გადახდა შედეგის ნახვისას).</p>`);
+        rows.push(`<p class="text-[11px] text-slate-500">ანგარიშის ნომერს სპეციალისტი მოგწერთ ფასის დადასტურებისას.</p>`);
       }
       el.innerHTML = rows.join('');
     }
@@ -2261,7 +2267,6 @@
         switchPrepTab('android');
       }
 
-      renderIbanCards('client-iban-list');
       document.getElementById('remote-modal').classList.remove('hidden');
     }
 
@@ -2465,13 +2470,39 @@
       sec.classList.remove('hidden');
       document.getElementById('tracker-order-id').textContent = active.id;
       document.getElementById('tracker-device').textContent = active.device || '';
-      document.getElementById('tracker-price').textContent = active.priceLabel || '';
+      // ფასი სერვერიდან (სპეციალისტმა შეიძლება შეცვალა), სანამ არ მოვა — შენახული
+      document.getElementById('tracker-price').textContent = (live && live.priceLabel) || active.priceLabel || '';
+      const payBox = document.getElementById('tracker-pay-box');
+      const paid = !!(live && live.paid);
 
       const badge = document.getElementById('tracker-badge');
       const mainMsg = document.getElementById('tracker-main-message');
       const reviewBox = document.getElementById('tracker-review-box');
       const statusCfg = getStatus();
 
+      payBox.classList.toggle('hidden', !(status === 'awaiting_payment' && !paid));
+      if (status === 'awaiting_payment' && !paid) {
+        badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-blue-100 text-blue-900';
+        badge.textContent = '💳 გადახდის მოლოდინი';
+        mainMsg.textContent = `სპეციალისტმა ნახა პრობლემა და დაადასტურა ფასი: ${(live && live.priceLabel) || active.priceLabel || ''}. გადახდის შემდეგ მაშინვე გააგრძელებს. თუ ვერ მოგვარდა — თანხა სრულად დაგიბრუნდებათ.`;
+        renderIbanCards('tracker-iban-list');
+        reviewBox.classList.add('hidden');
+        return;
+      }
+      if (status === 'cancelled') {
+        badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700';
+        badge.textContent = '❌ გაუქმებულია';
+        mainMsg.textContent = 'განაცხადი გაუქმდა. თუ უკვე გადაიხადეთ, თანხა სრულად დაგიბრუნდებათ.';
+        reviewBox.classList.add('hidden');
+        return;
+      }
+      if ((status === 'in_progress' || status === 'awaiting_payment') && paid) {
+        badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-emerald-500 text-white';
+        badge.textContent = '✅ გადახდა მიღებულია';
+        mainMsg.textContent = 'გადახდა მიღებულია — სპეციალისტი აგვარებს თქვენს პრობლემას.';
+        reviewBox.classList.add('hidden');
+        return;
+      }
       if (status === 'completed') {
         badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900';
         badge.textContent = '✅ დასრულებულია';
@@ -2831,10 +2862,17 @@
       });
     }
 
+    // აქტიური = რიგში ან მუშაობის/გადახდის პროცესში; რიგის ნომერს მხოლოდ new/queued/in_progress იღებს
+    const isActiveOrder = o => o.status !== 'completed' && o.status !== 'cancelled';
+    const takesQueueSlot = o => o.status === 'new' || o.status === 'queued' || o.status === 'in_progress';
+    function queueOrder(orders) {
+      return orders.filter(takesQueueSlot).slice().sort((a, b) => a.createdAtMs - b.createdAtMs);
+    }
+
     function updateAdminBadges() {
       const orders = state.admin.orders;
       const b1 = document.getElementById('admin-orders-badge');
-      if (b1) b1.textContent = orders.filter(o => o.status !== 'completed').length;
+      if (b1) b1.textContent = orders.filter(isActiveOrder).length;
       const b2 = document.getElementById('admin-live-badge');
       if (b2) b2.textContent = state.admin.queries.length;
     }
@@ -2893,8 +2931,8 @@
       const orders = state.admin.orders;
       const revenue = orders.filter(o => o.paid).reduce((s, o) => s + (Number(o.price) || 0), 0);
       const completedCount = orders.filter(o => o.status === 'completed').length;
-      const activeCount = orders.filter(o => o.status !== 'completed').length;
-      const unpaidCount = orders.filter(o => !o.paid).length;
+      const activeCount = orders.filter(isActiveOrder).length;
+      const unpaidCount = orders.filter(o => !o.paid && o.status !== 'cancelled').length;
 
       document.getElementById('stat-revenue').textContent = revenue + '₾';
       document.getElementById('stat-completed').textContent = completedCount;
@@ -2904,13 +2942,11 @@
 
       // რიგის ნომერი შემოსვლის დროით (ყველაზე ძველი = #1)
       const queuePos = {};
-      orders.filter(o => o.status !== 'completed')
-        .slice().sort((a, b) => a.createdAtMs - b.createdAtMs)
-        .forEach((o, i) => { queuePos[o.id] = i + 1; });
+      queueOrder(orders).forEach((o, i) => { queuePos[o.id] = i + 1; });
 
       let list = orders;
       if (state.orderFilter === 'active') {
-        list = orders.filter(o => o.status !== 'completed');
+        list = orders.filter(isActiveOrder);
       } else if (state.orderFilter === 'completed') {
         list = orders.filter(o => o.status === 'completed');
       }
@@ -2927,9 +2963,14 @@
         const pos = queuePos[o.id] || 0;
         const statusBadge = o.status === 'completed'
           ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">✅ დასრულებული</span>'
-          : (o.status === 'in_progress'
-              ? '<span class="px-2 py-0.5 rounded bg-blue-600 text-white text-[10px] font-extrabold">🚀 მუშაობის პროცესში</span>'
-              : `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-extrabold">⏳ რიგში #${pos}</span>`);
+          : o.status === 'cancelled'
+            ? '<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-600 text-[10px] font-extrabold">❌ გაუქმებული</span>'
+            : o.status === 'awaiting_payment'
+              ? '<span class="px-2 py-0.5 rounded bg-blue-100 text-blue-900 text-[10px] font-extrabold">💳 გადახდის მოლოდინი</span>'
+              : o.status === 'in_progress'
+                ? '<span class="px-2 py-0.5 rounded bg-blue-600 text-white text-[10px] font-extrabold">🚀 მუშაობის პროცესში</span>'
+                : `<span data-queue class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-extrabold">⏳ რიგში #${pos}</span>`;
+        const canRequestPay = !o.isVip && !o.paid && isActiveOrder(o);
 
         const paidBadge = o.paid
           ? '<span class="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-extrabold">💳 გადახდილია</span>'
@@ -2956,6 +2997,16 @@
               ${o.techNote ? `<p class="text-[11px] bg-blue-50 text-blue-900 px-2.5 py-1.5 rounded-xl border border-blue-100">🔧 <b>მინიშნება:</b> ${e(o.techNote)}</p>` : ''}
             </div>
 
+            ${canRequestPay ? `
+            <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-100">
+              <label class="text-[11px] font-bold text-slate-600">ფასი:</label>
+              <input type="number" min="1" max="1000" step="1" inputmode="numeric" data-price-input="${e(o.id)}" value="${Number(o.price) || 20}" class="w-20 text-xs font-bold rounded-lg border border-slate-300 px-2 py-1" />
+              <span class="text-[11px] font-bold text-slate-600">₾</span>
+              <button type="button" onclick="requestPayment(${id})" class="px-2.5 py-1.5 rounded-xl bg-blue-100 hover:bg-blue-200 text-blue-900 text-[11px] font-extrabold">
+                💳 ფასი დადასტურდა — გადახდის მოთხოვნა
+              </button>
+            </div>` : ''}
+
             <div class="flex flex-wrap gap-1.5 pt-1 border-t border-slate-100">
               <button type="button" onclick="updateOrderStatus(${id}, 'queued')" class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-[11px] font-extrabold">
                 ⏳ რიგში ჩასმა
@@ -2969,6 +3020,7 @@
               <button type="button" onclick="toggleOrderPaid(${id})" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold">
                 ${o.paid ? '↩️ გადაუხდელი' : '💳 გადახდილია'}
               </button>
+              ${isActiveOrder(o) ? `<button type="button" onclick="cancelOrder(${id})" class="px-2 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">❌ გაუქმება</button>` : ''}
               <button type="button" onclick="blacklistOrderPhone(${jsArg(o.phone)})" class="px-2 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold">
                 ${isBlocked ? '✅ განბლოკვა' : '🚫 ბლოკი'}
               </button>
@@ -2991,11 +3043,8 @@
         if (!ok) { o.status = prev; renderAdminOrders(); updateAdminBadges(); }
       });
 
-      const queuePos = orders.filter(x => x.status !== 'completed')
-        .sort((a, b) => a.createdAtMs - b.createdAtMs)
-        .findIndex(x => x.id === orderId) + 1;
-      const cleanClientPhone = (o.phone || '').replace(/\D/g, '');
-      const waTarget = cleanClientPhone.startsWith('995') ? cleanClientPhone : ('995' + cleanClientPhone.slice(-9));
+      const queuePos = queueOrder(orders).findIndex(x => x.id === orderId) + 1;
+      const waTarget = waNumberFor(o.phone);
       const statusCfg = getStatus();
 
       let waMsg = '';
@@ -3014,13 +3063,64 @@
       }
     }
 
+    function waNumberFor(phone) {
+      const d = (phone || '').replace(/\D/g, '');
+      return d.startsWith('995') ? d : ('995' + d.slice(-9));
+    }
+
+    // გადახდის შემდეგ შეკვეთა ავტომატურად „მუშაობის პროცესში" გადადის
     async function toggleOrderPaid(orderId) {
       const o = state.admin.orders.find(x => x.id === orderId);
       if (!o) return;
       const next = !o.paid;
-      if (await adminAction({ action: 'update', id: orderId, paid: next })) {
+      const patch = { action: 'update', id: orderId, paid: next };
+      if (next && o.status === 'awaiting_payment') patch.status = 'in_progress';
+      if (await adminAction(patch)) {
         o.paid = next;
+        if (patch.status) o.status = patch.status;
         renderAdminOrders();
+        updateAdminBadges();
+      }
+    }
+
+    // დიაგნოზის შემდეგ: ფასის დადასტურება და გადახდის მოთხოვნა (WhatsApp-ით IBAN-ებთან ერთად)
+    async function requestPayment(orderId) {
+      const o = state.admin.orders.find(x => x.id === orderId);
+      if (!o) return;
+      const inp = document.querySelector(`[data-price-input="${CSS.escape(orderId)}"]`);
+      const price = parseInt(inp ? inp.value : '', 10);
+      if (!Number.isInteger(price) || price < 1 || price > 1000) { showToast('⚠️ მიუთითეთ ფასი (1–1000 ₾)'); return; }
+      const waWin = window.open('', '_blank');
+      const ok = await adminAction({ action: 'update', id: orderId, status: 'awaiting_payment', price: price }, 'გადახდის მოთხოვნა გაიგზავნა');
+      if (!ok) { if (waWin) waWin.close(); return; }
+      o.status = 'awaiting_payment'; o.price = price; o.priceLabel = price + '₾';
+      renderAdminOrders(); updateAdminBadges();
+      const bank = getBank();
+      const lines = [
+        `გამარჯობა! Fix Me-ის სპეციალისტმა ნახა თქვენი პრობლემა (${o.id}).`,
+        `💰 დადასტურებული ფასი: ${price}₾`,
+        bank.holder ? `👤 მიმღები: ${bank.holder}` : '',
+        bank.tbc ? `🏦 TBC: ${bank.tbc}` : '',
+        bank.bog ? `🏦 საქართველოს ბანკი: ${bank.bog}` : '',
+        'გადახდის შემდეგ მაშინვე გავაგრძელებ. თუ პრობლემა ვერ მოგვარდა, თანხა სრულად დაგიბრუნდებათ.'
+      ].filter(Boolean).join('\n');
+      const url = `https://wa.me/${waNumberFor(o.phone)}?text=${encodeURIComponent(lines)}`;
+      if (waWin) waWin.location.href = url; else window.open(url, '_blank');
+    }
+
+    // კვირის ბიზნეს-ანგარიში Telegram-ში (ჩვეულებრივ ორშაბათობით თავად მოდის)
+    async function sendWeeklyNow() {
+      showToast('ანგარიში მზადდება...');
+      await adminAction({ action: 'weeklyReport' }, '📊 კვირის ანგარიში გაიგზავნა Telegram-ში');
+    }
+
+    async function cancelOrder(orderId) {
+      const o = state.admin.orders.find(x => x.id === orderId);
+      if (!o) return;
+      if (!confirm(`გავაუქმო ${orderId}? თუ კლიენტმა უკვე გადაიხადა, თანხა დაუბრუნეთ და „გადაუხდელი" მონიშნეთ.`)) return;
+      if (await adminAction({ action: 'update', id: orderId, status: 'cancelled' }, 'შეკვეთა გაუქმდა')) {
+        o.status = 'cancelled';
+        renderAdminOrders(); updateAdminBadges();
       }
     }
 
@@ -3471,7 +3571,7 @@
         scrollToReviews, togglePublicReviewForm, setPublicStar, submitPublicReview, renderReviews,
         handleSecretLogoTap, openAdminPinModal, verifyAdminPin, openAdminPanel, closeAdminPanel,
         switchAdminTab, toggleBreakMode, updateBreakReturnTime, setOrderFilter,
-        updateOrderStatus, toggleOrderPaid, blacklistOrderPhone,
+        updateOrderStatus, toggleOrderPaid, requestPayment, cancelOrder, sendWeeklyNow, blacklistOrderPhone,
         saveBankSettings, saveKbCase, editKbCase, deleteKbCase, resetDefaultKb,
         approveReviewItem, sendAdviceFeedback, refreshAdminData, refreshTrackerStatus, loadPublicConfig, escHtml
       ];
