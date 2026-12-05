@@ -16,7 +16,7 @@ const countRows = path => sb(path, { method: 'HEAD', headers: { Prefer: 'count=e
   .then(r => parseInt((r.headers.get('content-range') || '').split('/')[1], 10) || 0).catch(() => 0);
 
 async function orderStatus(code) {
-  const rows = await sbJson(`orders?select=order_code,status,created_at,price_label,device&order_code=eq.${encodeURIComponent(code)}&limit=1`, 5000);
+  const rows = await sbJson(`orders?select=order_code,status,created_at,price_label,device,paid&order_code=eq.${encodeURIComponent(code)}&limit=1`, 5000);
   if (!rows.length) return null;
   const o = rows[0];
   const status = (!o.status || o.status === 'new') ? 'queued' : o.status;
@@ -26,7 +26,7 @@ async function orderStatus(code) {
     const ahead = await sbJson(`orders?select=order_code&status=in.(new,queued,in_progress)&created_at=lt.${encodeURIComponent(o.created_at)}&limit=500`, 5000);
     position = ahead.length + 1;
   }
-  return { id: o.order_code, status, position, priceLabel: o.price_label || '', device: o.device || '' };
+  return { id: o.order_code, status, position, priceLabel: o.price_label || '', device: o.device || '', paid: !!o.paid };
 }
 
 module.exports = async (req, res) => {
@@ -53,7 +53,7 @@ module.exports = async (req, res) => {
         getSetting('bank').catch(() => null),
         getSetting('kb').catch(() => null),
         sbJson('reviews?select=id,author,device,stars,text,created_at&approved=eq.true&order=created_at.desc&limit=50', 5000).catch(() => []),
-        sbJson('orders?select=order_code&status=in.(new,queued,in_progress)&limit=500', 5000).catch(() => []),
+        sbJson('orders?select=order_code&status=in.(new,queued,in_progress,awaiting_payment)&limit=500', 5000).catch(() => []),
         countRows('orders?select=order_code&status=eq.completed'),
         countRows('advice_feedback?select=id&helped=eq.true')
       ]);
